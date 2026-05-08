@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nos Offres — GestionStages Entreprise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .btn-publish{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;}
+    .btn-publish:hover{opacity:0.9;}
+    .content{padding:32px;flex:1;}
+    .page-header{margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;}
+    .btn-new{background:linear-gradient(135deg,var(--accent),#009980);color:white;border:none;border-radius:12px;padding:11px 22px;font-size:0.85rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-new:hover{opacity:0.9;transform:translateY(-1px);}
+
+    /* FILTER */
+    .filter-bar{display:flex;gap:8px;margin-bottom:22px;}
+    .filter-btn{padding:7px 18px;border-radius:20px;border:1.5px solid #dde3f0;background:white;font-size:0.8rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .filter-btn.active{background:var(--navy);color:white;border-color:var(--navy);}
+
+    /* OFFER CARDS */
+    .offers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+    .offer-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;border:1.5px solid transparent;transition:all 0.25s;}
+    .offer-card:hover{border-color:#c8d8ff;transform:translateY(-4px);}
+    .offer-card.archived{opacity:0.65;}
+    .offer-header{padding:20px 22px 16px;border-bottom:1px solid #f0f4ff;}
+    .offer-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+    .offer-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);}
+    .status-pill{font-size:0.7rem;font-weight:600;padding:4px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+    .status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.7;}
+    .sp-active{background:#e6faf7;color:#059669;}
+    .sp-expired{background:#ffe8e8;color:#dc2626;}
+    .sp-draft{background:#f3f4f6;color:#6b7280;}
+    .offer-meta{display:flex;gap:12px;font-size:0.75rem;color:var(--muted);}
+    .offer-meta span{display:flex;align-items:center;gap:4px;}
+    .offer-body{padding:16px 22px;}
+    .offer-desc{font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+    .offer-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+    .otag{background:#e8eeff;color:var(--navy);font-size:0.7rem;padding:3px 10px;border-radius:20px;font-weight:500;}
+    .offer-stats{display:flex;gap:16px;padding:12px 16px;background:var(--bg);border-radius:10px;margin-bottom:14px;}
+    .ostat{text-align:center;}
+    .ostat-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);}
+    .ostat-label{font-size:0.65rem;color:var(--muted);margin-top:1px;}
+    .offer-actions{display:flex;gap:8px;}
+    .btn-sm{padding:7px 14px;border-radius:9px;font-size:0.76rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-view{background:#e8eeff;color:var(--navy);}
+    .btn-view:hover{background:var(--navy);color:white;}
+    .btn-edit{background:var(--bg);color:var(--text);border:1px solid #dde3f0;}
+    .btn-edit:hover{background:#e8eeff;}
+    .btn-close{background:#ffe8e8;color:#dc2626;}
+    .btn-close:hover{background:#dc2626;color:white;}
+    .deadline{font-size:0.72rem;color:var(--muted);margin-top:6px;text-align:right;}
+    .deadline.urgent{color:#dc2626;font-weight:600;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Entreprise</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">🏢</div>
+    <div class="sidebar-user-info">
+      <span>Sagem Technologies</span>
+      <small>Tunis · IT</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_entreprise.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_entreprise.html"><span class="nav-icon">🏢</span> Profil entreprise</a>
+    <a class="nav-item active" href="mes_offres_entreprise.html"><span class="nav-icon">📋</span> Nos offres</a>
+    <a class="nav-item" href="candidatures_entreprise.html"><span class="nav-icon">👥</span> Candidatures</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="statistiques_entreprise.html"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages_entreprise.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="notifications_entreprise.html"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Nos Offres</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <button class="btn-publish" onclick="window.location='publier_offre.html'">➕ Publier une offre</button>
+      <div class="avatar" style="width:36px;height:36px;font-size:1rem;border-radius:50%;">🏢</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📋 Nos Offres de Stage</div>
+        <div class="page-sub">Gérez vos offres publiées et suivez les candidatures</div>
+      </div>
+      <button class="btn-new" onclick="window.location='publier_offre.html'">➕ Nouvelle offre</button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active">Toutes (4)</button>
+      <button class="filter-btn">Actives (2)</button>
+      <button class="filter-btn">Expirées (1)</button>
+      <button class="filter-btn">Brouillons (1)</button>
+    </div>
+
+    <div class="offers-grid">
+
+      <div class="offer-card">
+        <div class="offer-header">
+          <div class="offer-header-top">
+            <div class="offer-title">Développement Web Full Stack</div>
+            <span class="status-pill sp-active">Active</span>
+          </div>
+          <div class="offer-meta">
+            <span>📍 Tunis</span>
+            <span>⏱ 3 mois</span>
+            <span>💼 Temps plein</span>
+          </div>
+        </div>
+        <div class="offer-body">
+          <div class="offer-desc">Stage de développement d'une application web moderne avec React et Node.js. Bonne maîtrise du JavaScript requise.</div>
+          <div class="offer-tags">
+            <span class="otag">React</span>
+            <span class="otag">Node.js</span>
+            <span class="otag">MongoDB</span>
+          </div>
+          <div class="offer-stats">
+            <div class="ostat"><div class="ostat-num">8</div><div class="ostat-label">Candidatures</div></div>
+            <div class="ostat"><div class="ostat-num">3</div><div class="ostat-label">En examen</div></div>
+            <div class="ostat"><div class="ostat-num">1</div><div class="ostat-label">Accepté</div></div>
+          </div>
+          <div class="offer-actions">
+            <button class="btn-sm btn-view" onclick="window.location='offre_detail.html'">👁 Voir</button>
+            <button class="btn-sm btn-edit">✏️ Modifier</button>
+            <button class="btn-sm btn-close">🔒 Clôturer</button>
+          </div>
+          <div class="deadline urgent">⏰ Clôture dans 5 jours — 10 Avril 2026</div>
+        </div>
+      </div>
+
+      <div class="offer-card">
+        <div class="offer-header">
+          <div class="offer-header-top">
+            <div class="offer-title">Stage DevOps & Cloud</div>
+            <span class="status-pill sp-active">Active</span>
+          </div>
+          <div class="offer-meta">
+            <span>📍 Ariana</span>
+            <span>⏱ 6 mois</span>
+            <span>💼 Temps plein</span>
+          </div>
+        </div>
+        <div class="offer-body">
+          <div class="offer-desc">Intégration dans l'équipe infrastructure pour automatisation des déploiements et gestion des pipelines CI/CD sur AWS.</div>
+          <div class="offer-tags">
+            <span class="otag">Docker</span>
+            <span class="otag">Kubernetes</span>
+            <span class="otag">AWS</span>
+          </div>
+          <div class="offer-stats">
+            <div class="ostat"><div class="ostat-num">6</div><div class="ostat-label">Candidatures</div></div>
+            <div class="ostat"><div class="ostat-num">4</div><div class="ostat-label">En examen</div></div>
+            <div class="ostat"><div class="ostat-num">0</div><div class="ostat-label">Accepté</div></div>
+          </div>
+          <div class="offer-actions">
+            <button class="btn-sm btn-view">👁 Voir</button>
+            <button class="btn-sm btn-edit">✏️ Modifier</button>
+            <button class="btn-sm btn-close">🔒 Clôturer</button>
+          </div>
+          <div class="deadline">Clôture le 30 Avril 2026</div>
+        </div>
+      </div>
+
+      <div class="offer-card archived">
+        <div class="offer-header">
+          <div class="offer-header-top">
+            <div class="offer-title">Stage Cybersécurité</div>
+            <span class="status-pill sp-expired">Expirée</span>
+          </div>
+          <div class="offer-meta">
+            <span>📍 Tunis</span>
+            <span>⏱ 4 mois</span>
+          </div>
+        </div>
+        <div class="offer-body">
+          <div class="offer-desc">Audit de sécurité des infrastructures réseau et mise en place de politiques de sécurité.</div>
+          <div class="offer-tags">
+            <span class="otag">Cybersécurité</span>
+            <span class="otag">Linux</span>
+            <span class="otag">Pentest</span>
+          </div>
+          <div class="offer-stats">
+            <div class="ostat"><div class="ostat-num">12</div><div class="ostat-label">Candidatures</div></div>
+            <div class="ostat"><div class="ostat-num">0</div><div class="ostat-label">En examen</div></div>
+            <div class="ostat"><div class="ostat-num">2</div><div class="ostat-label">Acceptés</div></div>
+          </div>
+          <div class="offer-actions">
+            <button class="btn-sm btn-view">👁 Voir</button>
+            <button class="btn-sm btn-edit">♻️ Republier</button>
+          </div>
+          <div class="deadline">Clôturée le 1 Mars 2026</div>
+        </div>
+      </div>
+
+      <div class="offer-card">
+        <div class="offer-header">
+          <div class="offer-header-top">
+            <div class="offer-title">Stage Data Engineering</div>
+            <span class="status-pill sp-draft">Brouillon</span>
+          </div>
+          <div class="offer-meta">
+            <span>📍 Tunis</span>
+            <span>⏱ 3 mois</span>
+          </div>
+        </div>
+        <div class="offer-body">
+          <div class="offer-desc">Construction de pipelines de données et modélisation de data warehouse pour nos équipes analytiques.</div>
+          <div class="offer-tags">
+            <span class="otag">Python</span>
+            <span class="otag">SQL</span>
+            <span class="otag">Apache Spark</span>
+          </div>
+          <div class="offer-stats">
+            <div class="ostat"><div class="ostat-num">—</div><div class="ostat-label">Candidatures</div></div>
+            <div class="ostat"><div class="ostat-num">—</div><div class="ostat-label">En examen</div></div>
+            <div class="ostat"><div class="ostat-num">—</div><div class="ostat-label">Accepté</div></div>
+          </div>
+          <div class="offer-actions">
+            <button class="btn-sm btn-edit">✏️ Modifier</button>
+            <button class="btn-sm btn-view" style="background:linear-gradient(135deg,var(--accent),#009980);color:white;">🚀 Publier</button>
+          </div>
+          <div class="deadline">Non encore publié</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — GestionStages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#071a3a;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    nav{background:rgba(7,26,58,0.97);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:100;}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;text-decoration:none;}
+    .nav-logo span{color:var(--accent);}
+    .back-link{color:rgba(255,255,255,0.55);text-decoration:none;font-size:0.83rem;transition:color 0.2s;}
+    .back-link:hover{color:white;}
+    .hero-strip{background:linear-gradient(135deg,var(--navy-dark),#0d2a5e);padding:100px 32px 48px;text-align:center;}
+    .hero-strip h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;color:white;margin-bottom:10px;}
+    .hero-strip p{color:rgba(255,255,255,0.55);font-size:0.9rem;}
+    .contact-layout{max-width:1100px;margin:0 auto;padding:48px 32px;display:grid;grid-template-columns:1fr 1fr;gap:48px;}
+    .contact-info{background:white;border-radius:20px;padding:32px;box-shadow:0 4px 24px rgba(11,61,145,0.09);}
+    .contact-form{background:white;border-radius:20px;padding:32px;box-shadow:0 4px 24px rgba(11,61,145,0.09);}
+    .info-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:var(--navy);margin-bottom:24px;}
+    .info-item{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #f0f4ff;}
+    .info-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#e8eeff,#c8d8ff);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .info-text strong{display:block;color:var(--navy);margin-bottom:4px;}
+    .info-text span{font-size:0.85rem;color:var(--muted);}
+    .form-group{margin-bottom:20px;}
+    label{font-size:0.73rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;}
+    .form-control{width:100%;border:1.5px solid #e5eaf5;border-radius:10px;padding:11px 14px;font-size:0.87rem;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color 0.2s;outline:none;background:#fafbff;}
+    .form-control:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,61,145,0.07);}
+    textarea.form-control{resize:vertical;min-height:120px;}
+    .btn-submit{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:12px 28px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;width:100%;}
+    .btn-submit:hover{opacity:0.9;transform:translateY(-1px);}
+    footer{background:var(--navy-dark);color:rgba(255,255,255,0.4);text-align:center;padding:20px;font-size:0.78rem;}
+    footer strong{color:var(--accent);}
+    @media(max-width:768px){.contact-layout{grid-template-columns:1fr;padding:32px 24px;}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Gestion<span>Stages</span></a>
+  <a href="index.html" class="back-link">← Retour à l'accueil</a>
+</nav>
+
+<div class="hero-strip">
+  <h1>Contactez-nous</h1>
+  <p>Une question ? Besoin d'assistance ? Notre équipe est là pour vous aider.</p>
+</div>
+
+<div class="contact-layout">
+  <div class="contact-info">
+    <div class="info-title">📞 Nos coordonnées</div>
+    <div class="info-item">
+      <div class="info-icon">📍</div>
+      <div class="info-text"><strong>Adresse</strong><span>Technopôle El Ghazala, Ariana, Tunisie</span></div>
+    </div>
+    <div class="info-item">
+      <div class="info-icon">📧</div>
+      <div class="info-text"><strong>Email</strong><span>contact@gestionstages.tn</span></div>
+    </div>
+    <div class="info-item">
+      <div class="info-icon">📞</div>
+      <div class="info-text"><strong>Téléphone</strong><span>+216 71 123 456</span></div>
+    </div>
+    <div class="info-item">
+      <div class="info-icon">🕐</div>
+      <div class="info-text"><strong>Horaires</strong><span>Lun - Ven : 9h00 - 17h00</span></div>
+    </div>
+  </div>
+
+  <div class="contact-form">
+    <div class="info-title">✉️ Envoyez-nous un message</div>
+    <form id="contactForm" onsubmit="submitContact(event)">
+      <div class="form-group">
+        <label>Nom complet</label>
+        <input type="text" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Sujet</label>
+        <input type="text" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea class="form-control" required></textarea>
+      </div>
+      <button type="submit" class="btn-submit">Envoyer le message →</button>
+    </form>
+  </div>
+</div>
+
+<footer>© 2026 <strong>GestionStages</strong> — Tous les droits réservés</footer>
+
+<script>
+function submitContact(e) {
+  e.preventDefault();
+  alert("Merci ! Votre message a été envoyé. Nous vous répondrons dans les plus brefs délais.");
+  document.getElementById('contactForm').reset();
+}
+</script>
+</body>
+</html>

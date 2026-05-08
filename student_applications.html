@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Candidatures — Gestion des Stages</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b3d91; --navy-dark: #082c6c; --navy-light: #1a52b8;
+      --accent: #00c9a7; --accent2: #f5a623;
+      --bg: #f0f4ff; --white: #ffffff;
+      --text: #1a1f36; --muted: #6b7280;
+      --card-shadow: 0 4px 24px rgba(11,61,145,0.10);
+      --sidebar-w: 260px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo span { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: white; display: block; }
+    .sidebar-logo small { color: var(--accent); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+    .sidebar-user { padding: 20px 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--navy-light)); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; color: white; font-size: 1rem; flex-shrink: 0; }
+    .sidebar-user-info span { display: block; font-size: 0.85rem; font-weight: 500; color: white; }
+    .sidebar-user-info small { color: rgba(255,255,255,0.5); font-size: 0.72rem; }
+    .sidebar-nav { flex: 1; padding: 16px 0; }
+    .nav-section-label { padding: 10px 24px 6px; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 24px; color: rgba(255,255,255,0.65); text-decoration: none; font-size: 0.88rem; font-weight: 400; transition: all 0.2s; border-left: 3px solid transparent; }
+    .nav-item:hover { color: white; background: rgba(255,255,255,0.07); }
+    .nav-item.active { color: white; background: rgba(0,201,167,0.15); border-left-color: var(--accent); font-weight: 500; }
+    .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+    .sidebar-bottom { padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .btn-logout { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+    .btn-logout:hover { color: #ff6b6b; }
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: white; border-bottom: 1px solid #e5eaf5; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--navy); }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .notif-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg); border: none; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; position: relative; }
+    .notif-btn:hover { background: #e0e7ff; }
+    .notif-badge { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--accent2); border-radius: 50%; border: 2px solid white; }
+    .content { padding: 32px; flex: 1; }
+    .page-header { margin-bottom: 28px; }
+    .page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--navy); }
+    .page-sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+    .filter-btn { padding: 7px 18px; border-radius: 20px; border: 1.5px solid #dde3f0; background: white; font-size: 0.8rem; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+    .filter-btn:hover, .filter-btn.active { border-color: var(--navy); color: var(--navy); background: #e8eeff; }
+    .filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+    .search-bar { margin-left: auto; display: flex; align-items: center; gap: 8px; background: white; border: 1.5px solid #dde3f0; border-radius: 20px; padding: 6px 16px; }
+    .search-bar input { border: none; outline: none; font-size: 0.83rem; background: transparent; font-family: 'DM Sans', sans-serif; color: var(--text); width: 160px; }
+
+    /* APP CARDS */
+    .apps-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .app-card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border: 1.5px solid transparent;
+      transition: all 0.25s;
+    }
+    .app-card:hover { border-color: #c8d8ff; transform: translateX(4px); }
+
+    .app-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, #e8eeff, #c8d8ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+
+    .app-info { flex: 1; }
+    .app-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.97rem; color: var(--navy); margin-bottom: 3px; }
+    .app-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+    .app-meta span { display: flex; align-items: center; gap: 4px; }
+
+    .app-status { text-align: right; flex-shrink: 0; }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; }
+    .status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+    .status-pending { background: #fff8e6; color: #d97706; }
+    .status-accepted { background: #e6faf7; color: #059669; }
+    .status-rejected { background: #ffe8e8; color: #dc2626; }
+    .status-reviewing { background: #e8eeff; color: #4f46e5; }
+
+    .app-actions { display: flex; gap: 8px; margin-top: 4px; justify-content: flex-end; }
+    .btn-sm-action { padding: 5px 14px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+    .btn-view { background: #e8eeff; color: var(--navy); }
+    .btn-view:hover { background: var(--navy); color: white; }
+    .btn-cancel { background: #ffe8e8; color: #dc2626; }
+    .btn-cancel:hover { background: #dc2626; color: white; }
+    .btn-contact { background: var(--bg); color: var(--text); }
+    .btn-contact:hover { background: var(--navy); color: white; }
+
+    /* TIMELINE ITEM for accepted */
+    .timeline-bar { height: 4px; border-radius: 4px; background: #eee; margin-top: 8px; overflow: hidden; }
+    .timeline-progress { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--navy-light)); }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state div { font-size: 3rem; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Étudiant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">AH</div>
+    <div class="sidebar-user-info">
+      <span>Ahmed Hamdi</span>
+      <small>ING — Informatique</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_etudiant.html"><span class="nav-icon">🏠</span> Accueil</a>
+    <a class="nav-item" href="student_profile.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item active" href="student_applications.html"><span class="nav-icon">📋</span> Mes Candidatures</a>
+    <div class="nav-section-label">Réseau</div>
+    <a class="nav-item" href="student_teachers.html"><span class="nav-icon">👨‍🏫</span> Enseignants</a>
+    <a class="nav-item" href="#"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Mes Candidatures</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;">AH</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">Suivi des candidatures</div>
+      <div class="page-sub">Gérez et suivez l'état de toutes vos candidatures</div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active">Toutes (3)</button>
+      <button class="filter-btn">En attente (1)</button>
+      <button class="filter-btn">Acceptées (1)</button>
+      <button class="filter-btn">En cours (1)</button>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Rechercher...">
+      </div>
+    </div>
+
+    <div class="apps-list">
+
+      <div class="app-card">
+        <div class="app-logo">✅</div>
+        <div class="app-info">
+          <div class="app-title">Stage Développement Web Full Stack</div>
+          <div class="app-meta">
+            <span>🏢 Sagem Technologies</span>
+            <span>📍 Tunis</span>
+            <span>📅 Postulé le 15 Mars 2026</span>
+            <span>⏱ 3 mois</span>
+          </div>
+          <div class="timeline-bar" style="max-width:220px;">
+            <div class="timeline-progress" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="app-status">
+          <div><span class="status-pill status-accepted">Accepté</span></div>
+          <div class="app-actions">
+            <button class="btn-sm-action btn-view">Détails</button>
+            <button class="btn-sm-action btn-contact">Contacter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-logo">⏳</div>
+        <div class="app-info">
+          <div class="app-title">Stage Réseaux & Télécommunications</div>
+          <div class="app-meta">
+            <span>🏢 Orange Tunisie</span>
+            <span>📍 Sfax</span>
+            <span>📅 Postulé le 10 Mars 2026</span>
+            <span>⏱ 6 mois</span>
+          </div>
+          <div class="timeline-bar" style="max-width:220px;">
+            <div class="timeline-progress" style="width:40%"></div>
+          </div>
+        </div>
+        <div class="app-status">
+          <div><span class="status-pill status-pending">En attente</span></div>
+          <div class="app-actions">
+            <button class="btn-sm-action btn-view">Détails</button>
+            <button class="btn-sm-action btn-cancel">Retirer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-logo">🔍</div>
+        <div class="app-info">
+          <div class="app-title">Stage Data Science & Intelligence Artificielle</div>
+          <div class="app-meta">
+            <span>🏢 Sofrecom</span>
+            <span>📍 Lac 2, Tunis</span>
+            <span>📅 Postulé le 5 Mars 2026</span>
+            <span>⏱ 4 mois</span>
+          </div>
+          <div class="timeline-bar" style="max-width:220px;">
+            <div class="timeline-progress" style="width:65%"></div>
+          </div>
+        </div>
+        <div class="app-status">
+          <div><span class="status-pill status-reviewing">En cours d'examen</span></div>
+          <div class="app-actions">
+            <button class="btn-sm-action btn-view">Détails</button>
+            <button class="btn-sm-action btn-contact">Contacter</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistiques — GestionStages Entreprise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .btn-publish{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-publish:hover{opacity:0.9;}
+    .content{padding:32px;flex:1;}
+    .page-header{margin-bottom:28px;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;}
+
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .kpi{background:white;border-radius:16px;padding:20px;box-shadow:var(--card-shadow);}
+    .kpi-icon{font-size:1.6rem;margin-bottom:10px;}
+    .kpi-num{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--navy);}
+    .kpi-label{font-size:0.75rem;color:var(--muted);margin-top:4px;}
+    .kpi-delta{font-size:0.72rem;margin-top:6px;font-weight:600;}
+    .delta-up{color:#22c55e;}
+
+    .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+    .chart-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);padding:24px;}
+    .chart-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:18px;}
+
+    /* Funnel */
+    .funnel{display:flex;flex-direction:column;gap:8px;}
+    .funnel-step{display:flex;align-items:center;gap:12px;}
+    .funnel-bar-wrap{flex:1;height:32px;background:#f0f4ff;border-radius:8px;overflow:hidden;position:relative;}
+    .funnel-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:10px;font-size:0.75rem;font-weight:600;color:white;}
+    .funnel-label{font-size:0.78rem;color:var(--text);width:120px;flex-shrink:0;}
+    .funnel-num{font-size:0.8rem;font-weight:700;color:var(--navy);width:30px;text-align:right;flex-shrink:0;}
+
+    /* Horizontal bar list */
+    .hbar-list{display:flex;flex-direction:column;gap:12px;}
+    .hbar-item{display:flex;align-items:center;gap:10px;}
+    .hbar-label{font-size:0.8rem;color:var(--text);width:140px;flex-shrink:0;}
+    .hbar-wrap{flex:1;height:8px;background:#f0f4ff;border-radius:8px;overflow:hidden;}
+    .hbar-fill{height:100%;border-radius:8px;}
+    .hbar-num{font-size:0.78rem;font-weight:600;color:var(--navy);width:24px;text-align:right;}
+
+    /* Offer table */
+    .offer-table-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;}
+    .offer-table-card table{width:100%;border-collapse:collapse;}
+    .offer-table-card th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:14px 20px;text-align:left;border-bottom:2px solid #f0f4ff;background:#fafbff;}
+    .offer-table-card td{padding:13px 20px;font-size:0.83rem;color:var(--text);border-bottom:1px solid #f8f9ff;}
+    .offer-table-card tr:last-child td{border-bottom:none;}
+    .status-pill{font-size:0.7rem;font-weight:600;padding:3px 10px;border-radius:10px;display:inline-block;}
+    .sp-active{background:#e6faf7;color:#059669;}
+    .sp-expired{background:#ffe8e8;color:#dc2626;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Entreprise</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">🏢</div>
+    <div class="sidebar-user-info">
+      <span>Sagem Technologies</span>
+      <small>Tunis · IT</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_entreprise.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_entreprise.html"><span class="nav-icon">🏢</span> Profil entreprise</a>
+    <a class="nav-item" href="mes_offres_entreprise.html"><span class="nav-icon">📋</span> Nos offres</a>
+    <a class="nav-item" href="candidatures_entreprise.html"><span class="nav-icon">👥</span> Candidatures</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item active" href="statistiques_entreprise.html"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages_entreprise.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="notifications_entreprise.html"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Statistiques</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <button class="btn-publish" onclick="window.location='publier_offre.html'">➕ Publier une offre</button>
+      <div class="avatar" style="width:36px;height:36px;font-size:1rem;border-radius:50%;">🏢</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">📊 Statistiques de recrutement</div>
+      <div class="page-sub">Année 2025–2026 · Sagem Technologies</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-icon">📋</div>
+        <div class="kpi-num">4</div>
+        <div class="kpi-label">Offres publiées</div>
+        <div class="kpi-delta delta-up">↑ +1 vs an dernier</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">📬</div>
+        <div class="kpi-num">14</div>
+        <div class="kpi-label">Candidatures reçues</div>
+        <div class="kpi-delta delta-up">↑ +6 vs an dernier</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-num">36%</div>
+        <div class="kpi-label">Taux d'acceptation</div>
+        <div class="kpi-delta delta-up">↑ +5% vs an dernier</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">🎓</div>
+        <div class="kpi-num">3</div>
+        <div class="kpi-label">Stagiaires en poste</div>
+        <div class="kpi-delta delta-up">↑ +1 vs an dernier</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <!-- FUNNEL -->
+      <div class="chart-card">
+        <div class="chart-title">🔽 Entonnoir de recrutement</div>
+        <div class="funnel">
+          <div class="funnel-step">
+            <div class="funnel-label">Vues d'offres</div>
+            <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:100%;background:linear-gradient(90deg,var(--navy),var(--navy-light));">247</div></div>
+            <div class="funnel-num">247</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label">Candidatures</div>
+            <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:56%;background:linear-gradient(90deg,var(--accent),#009980);">14</div></div>
+            <div class="funnel-num">14</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label">En examen</div>
+            <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:36%;background:linear-gradient(90deg,#4f46e5,#818cf8);">9</div></div>
+            <div class="funnel-num">9</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label">Acceptées</div>
+            <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:20%;background:linear-gradient(90deg,#22c55e,#16a34a);">5</div></div>
+            <div class="funnel-num">5</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-label">En poste</div>
+            <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:12%;background:linear-gradient(90deg,var(--accent2),#e07b00);">3</div></div>
+            <div class="funnel-num">3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOURCES -->
+      <div class="chart-card">
+        <div class="chart-title">🎓 Candidatures par université</div>
+        <div class="hbar-list">
+          <div class="hbar-item">
+            <div class="hbar-label">ISAMM</div>
+            <div class="hbar-wrap"><div class="hbar-fill" style="width:43%;background:var(--navy);"></div></div>
+            <div class="hbar-num">6</div>
+          </div>
+          <div class="hbar-item">
+            <div class="hbar-label">ENSI</div>
+            <div class="hbar-wrap"><div class="hbar-fill" style="width:28%;background:var(--accent);"></div></div>
+            <div class="hbar-num">4</div>
+          </div>
+          <div class="hbar-item">
+            <div class="hbar-label">ESPRIT</div>
+            <div class="hbar-wrap"><div class="hbar-fill" style="width:21%;background:#4f46e5;"></div></div>
+            <div class="hbar-num">3</div>
+          </div>
+          <div class="hbar-item">
+            <div class="hbar-label">FST</div>
+            <div class="hbar-wrap"><div class="hbar-fill" style="width:7%;background:var(--accent2);"></div></div>
+            <div class="hbar-num">1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFER PERFORMANCE TABLE -->
+    <div class="offer-table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Offre</th>
+            <th>Statut</th>
+            <th>Vues</th>
+            <th>Candidatures</th>
+            <th>Taux conversion</th>
+            <th>Acceptés</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;color:var(--navy);">Développement Web Full Stack</td>
+            <td><span class="status-pill sp-active">Active</span></td>
+            <td>142</td>
+            <td>8</td>
+            <td>5.6%</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--navy);">Stage DevOps & Cloud</td>
+            <td><span class="status-pill sp-active">Active</span></td>
+            <td>87</td>
+            <td>6</td>
+            <td>6.9%</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--navy);">Stage Cybersécurité</td>
+            <td><span class="status-pill sp-expired">Expirée</span></td>
+            <td>210</td>
+            <td>12</td>
+            <td>5.7%</td>
+            <td>2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

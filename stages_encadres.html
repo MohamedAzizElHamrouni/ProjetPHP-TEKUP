@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stages Encadrés — GestionStages Enseignant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .content{padding:32px;flex:1;}
+    .page-header{margin-bottom:28px;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;}
+
+    .filter-bar{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+    .filter-btn{padding:7px 18px;border-radius:20px;border:1.5px solid #dde3f0;background:white;font-size:0.8rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .filter-btn.active{background:var(--navy);color:white;border-color:var(--navy);}
+    .filter-btn:hover:not(.active){border-color:var(--navy);color:var(--navy);}
+
+    /* STAGE CARDS */
+    .stages-list{display:flex;flex-direction:column;gap:16px;}
+    .stage-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);padding:24px 28px;border-left:5px solid transparent;transition:all 0.25s;}
+    .stage-card:hover{transform:translateX(4px);}
+    .stage-card.ongoing{border-left-color:var(--accent);}
+    .stage-card.validated{border-left-color:#22c55e;}
+    .stage-card.pending{border-left-color:var(--accent2);}
+    .stage-card.to-eval{border-left-color:#4f46e5;}
+
+    .stage-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;}
+    
+    .stage-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);margin-bottom:6px;}
+    .stage-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);}
+    .stage-meta span{display:flex;align-items:center;gap:4px;}
+    .status-pill{font-size:0.72rem;font-weight:600;padding:4px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+    .status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.7;}
+    .sp-green{background:#e6faf7;color:#059669;}
+    .sp-orange{background:#fff8e6;color:#d97706;}
+    .sp-blue{background:#e8eeff;color:#4f46e5;}
+    .sp-gray{background:#f3f4f6;color:#6b7280;}
+
+    .stage-student{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg);border-radius:12px;margin-bottom:14px;}
+    .st-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.75rem;color:white;}
+    .st-name{font-size:0.83rem;font-weight:600;color:var(--navy);}
+    .st-level{font-size:0.73rem;color:var(--muted);}
+
+    .stage-progress{margin-bottom:14px;}
+    .prog-header{display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75rem;color:var(--muted);}
+    .prog-bar-wrap{height:8px;background:#f0f4ff;border-radius:8px;overflow:hidden;}
+    .prog-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--navy-light));}
+    .stage-actions{display:flex;gap:8px;}
+    .btn-sm{padding:7px 16px;border-radius:9px;font-size:0.78rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-eval{background:#e8eeff;color:var(--navy);}
+    .btn-eval:hover{background:var(--navy);color:white;}
+    .btn-report{background:#e6faf7;color:#059669;}
+    .btn-report:hover{background:#059669;color:white;}
+    .btn-contact{background:var(--bg);color:var(--text);border:1px solid #dde3f0;}
+    .btn-contact:hover{background:#e8eeff;}
+    .btn-validate{background:var(--accent);color:white;}
+    .btn-validate:hover{background:#00b898;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Enseignant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">👨‍🏫</div>
+    <div class="sidebar-user-info">
+      <span>Prof. Jean Béchir</span>
+      <small>Informatique · ISAMM</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_enseignant.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_enseignant.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="mes_etudiants.html"><span class="nav-icon">🎓</span> Mes Étudiants</a>
+    <a class="nav-item active" href="stages_encadres.html"><span class="nav-icon">📋</span> Stages encadrés</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="statistiques_enseignant.html"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages_enseignant.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="notifications_enseignant.html"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Stages Encadrés</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;border-radius:50%;font-size:1rem;">👨‍🏫</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">📋 Stages Encadrés</div>
+      <div class="page-sub">Suivi détaillé des stages sous votre responsabilité</div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active">Tous (8)</button>
+      <button class="filter-btn">En cours (3)</button>
+      <button class="filter-btn">À évaluer (3)</button>
+      <button class="filter-btn">Validés (2)</button>
+    </div>
+
+    <div class="stages-list">
+
+      <div class="stage-card to-eval">
+        <div class="stage-top">
+          <div class="stage-info">
+            <div class="stage-title">Développement Web Full Stack — Sagem Technologies</div>
+            <div class="stage-meta">
+              <span>📍 Tunis</span>
+              <span>⏱ 3 mois</span>
+              <span>📅 Jan 2026 → Avr 2026</span>
+            </div>
+          </div>
+          <span class="status-pill sp-blue">Rapport à évaluer</span>
+        </div>
+        <div class="stage-student">
+          <div class="st-av" style="background:linear-gradient(135deg,var(--accent),var(--navy-light));">AH</div>
+          <div><div class="st-name">Ahmed Hamdi</div><div class="st-level">ING-3 · Informatique</div></div>
+        </div>
+        <div class="stage-progress">
+          <div class="prog-header"><span>Avancement</span><span>100%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-fill" style="width:100%"></div></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-sm btn-eval">📝 Évaluer le rapport</button>
+          <button class="btn-sm btn-validate">✅ Valider le stage</button>
+          <button class="btn-sm btn-contact">💬 Contacter</button>
+        </div>
+      </div>
+
+      <div class="stage-card ongoing">
+        <div class="stage-top">
+          <div class="stage-info">
+            <div class="stage-title">Data Science & Intelligence Artificielle — Sofrecom</div>
+            <div class="stage-meta">
+              <span>📍 Lac 2, Tunis</span>
+              <span>⏱ 4 mois</span>
+              <span>📅 Fév 2026 → Juin 2026</span>
+            </div>
+          </div>
+          <span class="status-pill sp-orange">En cours</span>
+        </div>
+        <div class="stage-student">
+          <div class="st-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+          <div><div class="st-name">Sara Ben Amor</div><div class="st-level">Master 2 · Informatique</div></div>
+        </div>
+        <div class="stage-progress">
+          <div class="prog-header"><span>Avancement</span><span>65%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-fill" style="width:65%"></div></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-sm btn-eval">📋 Voir le rapport</button>
+          <button class="btn-sm btn-contact">💬 Contacter</button>
+        </div>
+      </div>
+
+      <div class="stage-card to-eval">
+        <div class="stage-top">
+          <div class="stage-info">
+            <div class="stage-title">UX/UI Design & Développement — Telnet Holding</div>
+            <div class="stage-meta">
+              <span>📍 Les Berges du Lac</span>
+              <span>⏱ 6 mois</span>
+              <span>📅 Oct 2025 → Avr 2026</span>
+            </div>
+          </div>
+          <span class="status-pill sp-blue">Rapport à évaluer</span>
+        </div>
+        <div class="stage-student">
+          <div class="st-av" style="background:linear-gradient(135deg,#0891b2,#06b6d4);">RB</div>
+          <div><div class="st-name">Rania Bouaziz</div><div class="st-level">Master 2 · Multimédia</div></div>
+        </div>
+        <div class="stage-progress">
+          <div class="prog-header"><span>Avancement</span><span>100%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-fill" style="width:100%"></div></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-sm btn-eval">📝 Évaluer le rapport</button>
+          <button class="btn-sm btn-validate">✅ Valider le stage</button>
+          <button class="btn-sm btn-contact">💬 Contacter</button>
+        </div>
+      </div>
+
+      <div class="stage-card ongoing">
+        <div class="stage-top">
+          <div class="stage-info">
+            <div class="stage-title">Réseaux & Télécommunications — Orange Tunisie</div>
+            <div class="stage-meta">
+              <span>📍 Sfax</span>
+              <span>⏱ 6 mois</span>
+              <span>📅 Jan 2026 → Juil 2026</span>
+            </div>
+          </div>
+          <span class="status-pill sp-orange">En cours</span>
+        </div>
+        <div class="stage-student">
+          <div class="st-av" style="background:linear-gradient(135deg,#059669,#10b981);">KM</div>
+          <div><div class="st-name">Karim Mansouri</div><div class="st-level">ING-2 · Réseaux</div></div>
+        </div>
+        <div class="stage-progress">
+          <div class="prog-header"><span>Avancement</span><span>40%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-fill" style="width:40%"></div></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-sm btn-eval">📋 Voir rapport</button>
+          <button class="btn-sm btn-contact">💬 Contacter</button>
+        </div>
+      </div>
+
+      <div class="stage-card validated">
+        <div class="stage-top">
+          <div class="stage-info">
+            <div class="stage-title">Backend Java & Microservices — Vermeg</div>
+            <div class="stage-meta">
+              <span>📍 Ariana</span>
+              <span>⏱ 3 mois</span>
+              <span>📅 Oct 2025 → Jan 2026</span>
+            </div>
+          </div>
+          <span class="status-pill sp-green">Validé ✓</span>
+        </div>
+        <div class="stage-student">
+          <div class="st-av" style="background:linear-gradient(135deg,#be185d,#ec4899);">FS</div>
+          <div><div class="st-name">Firas Slama</div><div class="st-level">ING-2 · Génie Logiciel</div></div>
+        </div>
+        <div class="stage-progress">
+          <div class="prog-header"><span>Avancement</span><span>100%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-fill" style="width:100%"></div></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-sm btn-report">📄 Voir attestation</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

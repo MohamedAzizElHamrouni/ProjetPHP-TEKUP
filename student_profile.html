@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Profil — Gestion des Stages</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px; }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:1rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .content{padding:32px;flex:1;}
+
+    /* PROFILE LAYOUT */
+    .profile-grid{display:grid;grid-template-columns:300px 1fr;gap:24px;}
+
+    .profile-card{background:white;border-radius:20px;box-shadow:var(--card-shadow);overflow:hidden;}
+
+    .profile-cover{height:100px;background:linear-gradient(135deg,var(--navy),var(--navy-light),var(--accent));}
+
+    .profile-avatar-wrap{padding:0 24px;margin-top:-50px;margin-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;}
+
+    .profile-avatar-big{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:white;font-size:2rem;border:4px solid white;box-shadow:0 4px 12px rgba(11,61,145,0.2);}
+
+    .btn-edit-photo{background:var(--bg);border:1.5px solid #dde3f0;border-radius:8px;padding:6px 14px;font-size:0.78rem;font-weight:500;color:var(--navy);cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-edit-photo:hover{background:#e0e7ff;}
+
+    .profile-info{padding:0 24px 24px;}
+    .profile-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);}
+    .profile-role{color:var(--muted);font-size:0.82rem;margin-top:3px;}
+    .profile-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+    .pbadge{background:var(--bg);color:var(--navy);font-size:0.73rem;padding:4px 10px;border-radius:20px;font-weight:500;}
+    .pbadge.green{background:#e6faf7;color:#059669;}
+
+    .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0;border:1px solid #f0f4ff;border-radius:12px;overflow:hidden;}
+    .pstat{text-align:center;padding:14px 8px;border-right:1px solid #f0f4ff;}
+    .pstat:last-child{border-right:none;}
+    .pstat-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:var(--navy);}
+    .pstat-label{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+
+    .profile-skills{margin-top:16px;}
+    .skills-label{font-size:0.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;}
+    .skills-tags{display:flex;flex-wrap:wrap;gap:6px;}
+    .skill-tag{background:#e8eeff;color:var(--navy);padding:5px 12px;border-radius:20px;font-size:0.78rem;font-weight:500;}
+
+    /* FORM CARD */
+    .form-card{background:white;border-radius:20px;box-shadow:var(--card-shadow);padding:28px;}
+    .form-section{margin-bottom:28px;}
+    .form-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--bg);}
+    label{font-size:0.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;}
+    .form-control, .form-select{border:1.5px solid #e5eaf5;border-radius:10px;padding:10px 14px;font-size:0.88rem;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color 0.2s;}
+    .form-control:focus, .form-select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,61,145,0.08);outline:none;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .btn-save{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:12px 28px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-save:hover{opacity:0.9;transform:translateY(-1px);}
+    .btn-outline{background:white;color:var(--navy);border:1.5px solid var(--navy);border-radius:10px;padding:11px 24px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:10px;}
+    .progress-section{margin-top:4px;}
+    .progress-bar-wrap{height:6px;background:#f0f4ff;border-radius:6px;margin-bottom:16px;overflow:hidden;}
+    .progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--navy-light));}
+    .progress-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+    .progress-label{font-size:0.78rem;color:var(--muted);}
+    .progress-pct{font-size:0.78rem;font-weight:600;color:var(--navy);}
+
+    /* CV Upload */
+    .cv-upload{border:2px dashed #c8d8ff;border-radius:12px;padding:28px;text-align:center;background:#f8f9ff;cursor:pointer;transition:all 0.2s;}
+    .cv-upload:hover{border-color:var(--navy);background:#e8eeff;}
+    .cv-icon{font-size:2rem;margin-bottom:8px;}
+    .cv-text{font-size:0.83rem;color:var(--muted);}
+    .cv-text strong{color:var(--navy);display:block;margin-bottom:3px;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Étudiant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">AH</div>
+    <div class="sidebar-user-info">
+      <span>Ahmed Hamdi</span>
+      <small>ING — Informatique</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_etudiant.html"><span class="nav-icon">🏠</span> Accueil</a>
+    <a class="nav-item active" href="student_profile.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="student_applications.html"><span class="nav-icon">📋</span> Mes Candidatures</a>
+    <div class="nav-section-label">Réseau</div>
+    <a class="nav-item" href="student_teachers.html"><span class="nav-icon">👨‍🏫</span> Enseignants</a>
+    <a class="nav-item" href="#"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Mon Profil</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;">AH</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="profile-grid">
+
+      <!-- LEFT: Profile Card -->
+      <div>
+        <div class="profile-card">
+          <div class="profile-cover"></div>
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar-big">AH</div>
+            <button class="btn-edit-photo">✏️ Modifier</button>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">Ahmed Hamdi</div>
+            <div class="profile-role">Étudiant en Informatique • ISAMM</div>
+            <div class="profile-badges">
+              <span class="pbadge green">✅ Profil complet</span>
+              <span class="pbadge">ING-3</span>
+              <span class="pbadge">Informatique</span>
+            </div>
+            <div class="profile-stats">
+              <div class="pstat"><div class="pstat-num">3</div><div class="pstat-label">Candidatures</div></div>
+              <div class="pstat"><div class="pstat-num">1</div><div class="pstat-label">Accepté</div></div>
+              <div class="pstat"><div class="pstat-num">85%</div><div class="pstat-label">Profil</div></div>
+            </div>
+            <div class="profile-skills">
+              <div class="skills-label">Compétences</div>
+              <div class="skills-tags">
+                <span class="skill-tag">HTML/CSS</span>
+                <span class="skill-tag">JavaScript</span>
+                <span class="skill-tag">React</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">SQL</span>
+              </div>
+            </div>
+            <div style="margin-top:20px;">
+              <div class="skills-label">Complétude du profil</div>
+              <div class="progress-label-row"><span class="progress-label">85% complété</span><span class="progress-pct">85%</span></div>
+              <div class="progress-bar-wrap"><div class="progress-fill" style="width:85%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Edit Form -->
+      <div class="form-card">
+
+        <div class="form-section">
+          <div class="form-section-title">Informations personnelles</div>
+          <div class="form-grid">
+            <div>
+              <label>Nom</label>
+              <input type="text" class="form-control" value="Hamdi">
+            </div>
+            <div>
+              <label>Prénom</label>
+              <input type="text" class="form-control" value="Ahmed">
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <label>Adresse e-mail</label>
+            <input type="email" class="form-control" value="ahmed.hamdi@isamm.u-manouba.tn">
+          </div>
+          <div style="margin-top:16px;">
+            <label>Téléphone</label>
+            <input type="tel" class="form-control" value="+216 55 123 456">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Informations académiques</div>
+          <div class="form-grid">
+            <div>
+              <label>Université</label>
+              <input type="text" class="form-control" value="ISAMM">
+            </div>
+            <div>
+              <label>Filière</label>
+              <input type="text" class="form-control" value="Informatique de Gestion">
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:16px;">
+            <div>
+              <label>Niveau</label>
+              <select class="form-select">
+                <option>Licence</option>
+                <option selected>Master</option>
+                <option>Ingénierie</option>
+                <option>Doctorat</option>
+              </select>
+            </div>
+            <div>
+              <label>Année</label>
+              <select class="form-select">
+                <option>1ère année</option>
+                <option>2ème année</option>
+                <option selected>3ème année</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">CV & Documents</div>
+          <div class="cv-upload">
+            <div class="cv-icon">📄</div>
+            <div class="cv-text">
+              <strong>Glissez votre CV ici ou cliquez pour sélectionner</strong>
+              PDF, DOCX — Max 5 MB
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn-save">💾 Enregistrer les modifications</button>
+          <button class="btn-outline">Annuler</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

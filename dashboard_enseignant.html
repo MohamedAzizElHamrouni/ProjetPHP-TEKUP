@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Enseignant — GestionStages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-left{display:flex;flex-direction:column;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-sub{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .content{padding:32px;flex:1;}
+    .welcome-banner{background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:20px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+    .welcome-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:rgba(255,255,255,0.05);border-radius:50%;}
+    .wb-text{position:relative;z-index:1;}
+    .wb-greeting{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+    .wb-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:white;margin-bottom:8px;}
+    .wb-sub{font-size:0.84rem;color:rgba(255,255,255,0.55);}
+    .wb-emoji{font-size:3.5rem;position:relative;z-index:1;}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:16px;padding:22px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:16px;}
+    .stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .si-teal{background:linear-gradient(135deg,#e6faf7,#c0f0e8);}
+    .si-blue{background:linear-gradient(135deg,#e8eeff,#c8d8ff);}
+    .si-orange{background:linear-gradient(135deg,#fff4e3,#ffe0a0);}
+    .si-green{background:linear-gradient(135deg,#e6faf0,#b8ecd0);}
+    .stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .stat-label{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+    .two-col{display:grid;grid-template-columns:1fr 340px;gap:24px;}
+    .card{background:white;border-radius:18px;box-shadow:var(--card-shadow);}
+    .card-header{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f4ff;}
+    .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);}
+    .card-link{font-size:0.78rem;color:var(--accent);text-decoration:none;font-weight:500;}
+    .card-body{padding:16px 24px 20px;}
+    table{width:100%;border-collapse:collapse;}
+    th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:2px solid #f0f4ff;}
+    td{padding:11px 12px;font-size:0.83rem;color:var(--text);border-bottom:1px solid #f8f9ff;}
+    tr:last-child td{border-bottom:none;}
+    .offer-title-cell{font-weight:500;color:var(--navy);}
+    .offer-meta-cell{font-size:0.73rem;color:var(--muted);}
+    .status-pill{font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:10px;display:inline-block;}
+    .sp-green{background:#e6faf7;color:#059669;}
+    .sp-orange{background:#fff8e6;color:#d97706;}
+    .sp-gray{background:#f3f4f6;color:#6b7280;}
+    .btn-action{background:var(--bg);color:var(--navy);border:1.5px solid #dde3f0;border-radius:7px;padding:4px 12px;font-size:0.73rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+    .btn-action:hover{background:#e8eeff;border-color:var(--navy);}
+    .student-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f8f9ff;}
+    .student-item:last-child{border-bottom:none;}
+    .student-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.78rem;color:white;flex-shrink:0;}
+    .student-info{flex:1;}
+    .student-name{font-size:0.84rem;font-weight:500;color:var(--text);}
+    .student-stage{font-size:0.72rem;color:var(--muted);}
+    .student-actions{display:flex;gap:6px;}
+    .btn-eval{background:#e8eeff;color:var(--navy);border:none;border-radius:7px;padding:4px 12px;font-size:0.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-eval:hover{background:var(--navy);color:white;}
+    .btn-message{background:var(--bg);color:var(--text);border:1px solid #dde3f0;border-radius:7px;padding:4px 12px;font-size:0.73rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-message:hover{background:#e0e7ff;}
+    @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr);}.two-col{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Enseignant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">👨‍🏫</div>
+    <div class="sidebar-user-info">
+      <span>Prof. Jean Béchir</span>
+      <small>Informatique · ISAMM</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item active" href="dashboard_enseignant.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_enseignant.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🎓</span> Mes Étudiants</a>
+    <a class="nav-item" href="#"><span class="nav-icon">📋</span> Stages encadrés</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="#"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Tableau de bord enseignant</div>
+      <div class="topbar-sub">Vendredi 3 Avril 2026</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;border-radius:50%;font-size:1rem;">👨‍🏫</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="welcome-banner">
+      <div class="wb-text">
+        <div class="wb-greeting">Bonjour 👋</div>
+        <div class="wb-name">Prof. Jean Béchir</div>
+        <div class="wb-sub">8 étudiants sous encadrement · 3 stages en cours · 5 rapports à évaluer</div>
+      </div>
+      <div class="wb-emoji">👨‍🏫</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon si-blue">🎓</div>
+        <div><div class="stat-num">8</div><div class="stat-label">Étudiants encadrés</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-teal">📋</div>
+        <div><div class="stat-num">3</div><div class="stat-label">Stages en cours</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-orange">📄</div>
+        <div><div class="stat-num">5</div><div class="stat-label">Rapports à évaluer</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green">✅</div>
+        <div><div class="stat-num">12</div><div class="stat-label">Évaluations terminées</div></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎓 Mes étudiants encadrés</div>
+            <a href="#" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="student-item">
+              <div class="student-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">AH</div>
+              <div class="student-info">
+                <div class="student-name">Ahmed Hamdi</div>
+                <div class="student-stage">Stage Développement Full Stack · Sagem Technologies</div>
+              </div>
+              <div class="student-actions">
+                <button class="btn-eval">📊 Évaluer</button>
+                <button class="btn-message">💬 Message</button>
+              </div>
+            </div>
+            <div class="student-item">
+              <div class="student-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+              <div class="student-info">
+                <div class="student-name">Sara Ben Amor</div>
+                <div class="student-stage">Stage DevOps · Orange Tunisie</div>
+              </div>
+              <div class="student-actions">
+                <button class="btn-eval">📊 Évaluer</button>
+                <button class="btn-message">💬 Message</button>
+              </div>
+            </div>
+            <div class="student-item">
+              <div class="student-av" style="background:linear-gradient(135deg,#059669,#10b981);">MK</div>
+              <div class="student-info">
+                <div class="student-name">Mohamed Karoui</div>
+                <div class="student-stage">Stage Data Science · Sofrecom</div>
+              </div>
+              <div class="student-actions">
+                <button class="btn-eval">📊 Évaluer</button>
+                <button class="btn-message">💬 Message</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📄 Rapports à évaluer</div>
+            <a href="#" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="student-item">
+              <div class="student-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">AH</div>
+              <div class="student-info">
+                <div class="student-name">Ahmed Hamdi</div>
+                <div class="student-stage">Rapport intermédiaire · Soumis le 28 Mars</div>
+              </div>
+              <button class="btn-action" style="padding:5px 16px;">📖 Lire</button>
+            </div>
+            <div class="student-item">
+              <div class="student-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+              <div class="student-info">
+                <div class="student-name">Sara Ben Amor</div>
+                <div class="student-stage">Rapport final · Soumis le 30 Mars</div>
+              </div>
+              <button class="btn-action" style="padding:5px 16px;">📖 Lire</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Statistiques d'encadrement</div>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.78rem;color:var(--muted);">Taux de complétion des stages</span><span style="font-size:0.78rem;font-weight:600;color:var(--navy);">75%</span></div>
+              <div style="height:8px;background:#f0f4ff;border-radius:8px;overflow:hidden;"><div style="height:100%;width:75%;background:linear-gradient(90deg,var(--accent),var(--navy-light));border-radius:8px;"></div></div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.78rem;color:var(--muted);">Satisfaction moyenne</span><span style="font-size:0.78rem;font-weight:600;color:var(--navy);">4.2/5</span></div>
+              <div style="height:8px;background:#f0f4ff;border-radius:8px;overflow:hidden;"><div style="height:100%;width:84%;background:linear-gradient(90deg,var(--accent),var(--navy-light));border-radius:8px;"></div></div>
+            </div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid #f0f4ff;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                <div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);">8</div><div style="font-size:0.7rem;color:var(--muted);">Étudiants</div></div>
+                <div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);">3</div><div style="font-size:0.7rem;color:var(--muted);">Stages actifs</div></div>
+                <div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);">5</div><div style="font-size:0.7rem;color:var(--muted);">Rapports</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Prochaines évaluations</div>
+          </div>
+          <div class="card-body">
+            <div class="student-item">
+              <div class="student-info">
+                <div class="student-name">Lina Trabelsi</div>
+                <div class="student-stage">Soutenance prévue le 10 Avril</div>
+              </div>
+              <span class="status-pill sp-orange" style="font-size:0.65rem;">Bientôt</span>
+            </div>
+            <div class="student-item">
+              <div class="student-info">
+                <div class="student-name">Youssef Brik</div>
+                <div class="student-stage">Rapport final dû le 15 Avril</div>
+              </div>
+              <span class="status-pill sp-orange" style="font-size:0.65rem;">5 jours</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

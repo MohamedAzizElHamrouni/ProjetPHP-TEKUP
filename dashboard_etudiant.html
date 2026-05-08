@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Étudiant — GestionStages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:1rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+
+    /* MAIN */
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-left{display:flex;flex-direction:column;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-sub{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .btn-new-app{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+    .btn-new-app:hover{opacity:0.9;}
+
+    .content{padding:32px;flex:1;}
+
+    /* WELCOME BANNER */
+    .welcome-banner{background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:20px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+    .welcome-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:rgba(255,255,255,0.05);border-radius:50%;}
+    .welcome-banner::after{content:'';position:absolute;right:60px;bottom:-60px;width:150px;height:150px;background:rgba(0,201,167,0.1);border-radius:50%;}
+    .wb-text{position:relative;z-index:1;}
+    .wb-greeting{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+    .wb-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:white;margin-bottom:8px;}
+    .wb-sub{font-size:0.84rem;color:rgba(255,255,255,0.55);}
+    .wb-emoji{font-size:3.5rem;position:relative;z-index:1;}
+
+    /* STATS GRID */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:16px;padding:22px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:16px;}
+    .stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .si-blue{background:linear-gradient(135deg,#e8eeff,#c8d8ff);}
+    .si-teal{background:linear-gradient(135deg,#e6faf7,#c0f0e8);}
+    .si-orange{background:linear-gradient(135deg,#fff4e3,#ffe0a0);}
+    .si-purple{background:linear-gradient(135deg,#f3e8ff,#ddb8ff);}
+    .stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .stat-label{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+
+    /* TWO-COL LAYOUT */
+    .two-col{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-bottom:24px;}
+
+    /* CARD */
+    .card{background:white;border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;}
+    .card-header{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f4ff;}
+    .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);}
+    .card-link{font-size:0.78rem;color:var(--accent);text-decoration:none;font-weight:500;}
+    .card-link:hover{text-decoration:underline;}
+    .card-body{padding:16px 24px 20px;}
+
+    /* OFFERS LIST */
+    .offer-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #f8f9ff;}
+    .offer-item:last-child{border-bottom:none;}
+    .offer-logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#e8eeff,#c8d8ff);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+    .offer-name{font-size:0.86rem;font-weight:600;color:var(--navy);}
+    .offer-meta{font-size:0.73rem;color:var(--muted);margin-top:2px;}
+    .offer-badge{background:#e8eeff;color:var(--navy);font-size:0.68rem;padding:2px 8px;border-radius:8px;font-weight:500;white-space:nowrap;margin-left:auto;flex-shrink:0;}
+    .btn-postuler{background:var(--navy);color:white;border:none;border-radius:8px;padding:5px 14px;font-size:0.75rem;font-weight:600;cursor:pointer;margin-left:8px;font-family:'DM Sans',sans-serif;transition:all 0.2s;flex-shrink:0;}
+    .btn-postuler:hover{background:var(--accent);}
+
+    /* APPLICATIONS */
+    .app-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f8f9ff;}
+    .app-item:last-child{border-bottom:none;}
+    .app-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .dot-green{background:#22c55e;}
+    .dot-orange{background:#f59e0b;}
+    .dot-blue{background:#3b82f6;}
+    .app-info{flex:1;}
+    .app-name{font-size:0.84rem;font-weight:500;color:var(--text);}
+    .app-company{font-size:0.73rem;color:var(--muted);}
+    .status-pill{font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:10px;}
+    .sp-green{background:#e6faf7;color:#059669;}
+    .sp-orange{background:#fff8e6;color:#d97706;}
+    .sp-blue{background:#e8eeff;color:#4f46e5;}
+
+    /* PROGRESS PROFILE */
+    .progress-wrap{margin-bottom:16px;}
+    .progress-row{display:flex;justify-content:space-between;margin-bottom:6px;}
+    .progress-label{font-size:0.78rem;color:var(--muted);}
+    .progress-pct{font-size:0.78rem;font-weight:600;color:var(--navy);}
+    .progress-bar{height:8px;background:#f0f4ff;border-radius:8px;overflow:hidden;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--navy-light));border-radius:8px;}
+    .profile-tips{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+    .tip-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f8faff;border-radius:10px;font-size:0.78rem;color:var(--text);}
+    .tip-check{color:var(--accent);font-weight:700;}
+    .tip-miss{color:#ddd;font-weight:700;}
+    .btn-complete-profile{display:block;text-align:center;background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border-radius:10px;padding:11px;font-size:0.84rem;font-weight:600;text-decoration:none;margin-top:16px;transition:all 0.2s;}
+    .btn-complete-profile:hover{opacity:0.9;}
+
+    /* TEACHER MINI */
+    .teacher-mini{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f8f9ff;}
+    .teacher-mini:last-child{border-bottom:none;}
+    .teacher-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;color:white;flex-shrink:0;}
+    .teacher-info span{display:block;font-size:0.83rem;font-weight:500;color:var(--text);}
+    .teacher-info small{color:var(--muted);font-size:0.72rem;}
+    .online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;}
+    .offline-dot{width:8px;height:8px;border-radius:50%;background:#d1d5db;display:inline-block;}
+
+    @media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}.two-col{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Étudiant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">AH</div>
+    <div class="sidebar-user-info">
+      <span>Ahmed Hamdi</span>
+      <small>ING — Informatique</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item active" href="dashboard_etudiant.html"><span class="nav-icon">🏠</span> Accueil</a>
+    <a class="nav-item" href="student_profile.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="student_applications.html"><span class="nav-icon">📋</span> Mes Candidatures</a>
+    <a class="nav-item" href="offres.html"><span class="nav-icon">🔍</span> Offres de Stage</a>
+    <div class="nav-section-label">Réseau</div>
+    <a class="nav-item" href="student_teachers.html"><span class="nav-icon">👨‍🏫</span> Enseignants</a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Tableau de bord</div>
+      <div class="topbar-sub">Vendredi 3 Avril 2026</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <a href="offres.html" class="btn-new-app">🔍 Chercher un stage</a>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;">AH</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- WELCOME -->
+    <div class="welcome-banner">
+      <div class="wb-text">
+        <div class="wb-greeting">Bonjour 👋</div>
+        <div class="wb-name">Ahmed Hamdi</div>
+        <div class="wb-sub">Vous avez 3 candidatures en cours · 1 acceptée · 1 en attente d'examen</div>
+      </div>
+      <div class="wb-emoji">🎓</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon si-blue">📋</div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-label">Candidatures</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-teal">✅</div>
+        <div>
+          <div class="stat-num">1</div>
+          <div class="stat-label">Stage accepté</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-orange">🔍</div>
+        <div>
+          <div class="stat-num">48</div>
+          <div class="stat-label">Offres disponibles</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-purple">💬</div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-label">Messages non lus</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TWO COL -->
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- OFFRES RECOMMANDÉES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 Offres recommandées</div>
+            <a href="offres.html" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="offer-item">
+              <div class="offer-logo">💻</div>
+              <div style="flex:1;">
+                <div class="offer-name">Développeur React / Node.js</div>
+                <div class="offer-meta">Vermeg • Tunis • 3 mois</div>
+              </div>
+              <span class="offer-badge">Nouveau</span>
+              <button class="btn-postuler" onclick="window.location='offre_detail.html'">Postuler</button>
+            </div>
+            <div class="offer-item">
+              <div class="offer-logo">📊</div>
+              <div style="flex:1;">
+                <div class="offer-name">Stage Data Analyst</div>
+                <div class="offer-meta">Sofrecom • Lac 2 • 4 mois</div>
+              </div>
+              <span class="offer-badge">Nouveau</span>
+              <button class="btn-postuler" onclick="window.location='offre_detail.html'">Postuler</button>
+            </div>
+            <div class="offer-item">
+              <div class="offer-logo">🔐</div>
+              <div style="flex:1;">
+                <div class="offer-name">Stage Cybersécurité</div>
+                <div class="offer-meta">Orange Tunisie • Sfax • 6 mois</div>
+              </div>
+              <span class="offer-badge" style="background:#fff8e6;color:#d97706;">Urgent</span>
+              <button class="btn-postuler" onclick="window.location='offre_detail.html'">Postuler</button>
+            </div>
+            <div class="offer-item">
+              <div class="offer-logo">📱</div>
+              <div style="flex:1;">
+                <div class="offer-name">Développeur Mobile Flutter</div>
+                <div class="offer-meta">Wevioo • Centre-ville • 3 mois</div>
+              </div>
+              <span class="offer-badge">PFE</span>
+              <button class="btn-postuler" onclick="window.location='offre_detail.html'">Postuler</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CANDIDATURES RÉCENTES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Mes candidatures récentes</div>
+            <a href="student_applications.html" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="app-item">
+              <div class="app-dot dot-green"></div>
+              <div class="app-info">
+                <div class="app-name">Développement Web Full Stack</div>
+                <div class="app-company">Sagem Technologies • Tunis</div>
+              </div>
+              <span class="status-pill sp-green">Accepté</span>
+            </div>
+            <div class="app-item">
+              <div class="app-dot dot-orange"></div>
+              <div class="app-info">
+                <div class="app-name">Réseaux & Télécommunications</div>
+                <div class="app-company">Orange Tunisie • Sfax</div>
+              </div>
+              <span class="status-pill sp-orange">En attente</span>
+            </div>
+            <div class="app-item">
+              <div class="app-dot dot-blue"></div>
+              <div class="app-info">
+                <div class="app-name">Data Science & Intelligence Artificielle</div>
+                <div class="app-company">Sofrecom • Lac 2, Tunis</div>
+              </div>
+              <span class="status-pill sp-blue">En cours d'examen</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COL -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- PROFIL -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👤 Mon profil</div>
+            <a href="student_profile.html" class="card-link">Modifier →</a>
+          </div>
+          <div class="card-body">
+            <div class="progress-wrap">
+              <div class="progress-row">
+                <span class="progress-label">Complétude du profil</span>
+                <span class="progress-pct">85%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+            </div>
+            <div class="profile-tips">
+              <div class="tip-row"><span class="tip-check">✓</span> Informations personnelles</div>
+              <div class="tip-row"><span class="tip-check">✓</span> Photo de profil</div>
+              <div class="tip-row"><span class="tip-check">✓</span> CV uploadé</div>
+              <div class="tip-row"><span class="tip-check">✓</span> Compétences ajoutées</div>
+              <div class="tip-row"><span class="tip-miss">○</span> <span style="color:var(--muted);">Lettre de motivation</span></div>
+            </div>
+            <a href="student_profile.html" class="btn-complete-profile">Compléter mon profil</a>
+          </div>
+        </div>
+
+        <!-- ENSEIGNANTS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👨‍🏫 Mes enseignants</div>
+            <a href="student_teachers.html" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="teacher-mini">
+              <div class="teacher-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">JB</div>
+              <div class="teacher-info">
+                <span>Prof. Jean Béchir</span>
+                <small>Informatique · Encadrant</small>
+              </div>
+              <span class="online-dot" style="margin-left:auto;"></span>
+            </div>
+            <div class="teacher-mini">
+              <div class="teacher-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">MB</div>
+              <div class="teacher-info">
+                <span>Prof. Marie Ben Ali</span>
+                <small>Réseaux · Responsable</small>
+              </div>
+              <span class="offline-dot" style="margin-left:auto;"></span>
+            </div>
+            <div class="teacher-mini">
+              <div class="teacher-av" style="background:linear-gradient(135deg,#059669,#10b981);">KT</div>
+              <div class="teacher-info">
+                <span>Prof. Karim Trabelsi</span>
+                <small>Gestion · Coordinateur</small>
+              </div>
+              <span class="online-dot" style="margin-left:auto;"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>

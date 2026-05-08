@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Développeur Full Stack — Sagem Technologies</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:1rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;}
+    .back-btn{background:var(--bg);border:1.5px solid #dde3f0;border-radius:8px;padding:7px 14px;font-size:0.8rem;font-weight:500;color:var(--navy);cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+    .back-btn:hover{background:#e0e7ff;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);}
+    .content{padding:32px;flex:1;}
+    .detail-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;max-width:1100px;}
+
+    /* OFFER DETAIL */
+    .offer-header-card{background:white;border-radius:20px;box-shadow:var(--card-shadow);padding:28px;margin-bottom:20px;}
+    .offer-company-row{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+    .company-logo-big{width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,#e8eeff,#c8d8ff);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;}
+    .company-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);}
+    .company-location{font-size:0.82rem;color:var(--muted);margin-top:3px;}
+    .offer-title-big{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;color:var(--navy);margin-bottom:12px;line-height:1.25;}
+    .offer-meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+    .ometa-item{background:var(--bg);border-radius:12px;padding:12px;text-align:center;}
+    .ometa-icon{font-size:1.1rem;margin-bottom:4px;}
+    .ometa-val{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;color:var(--navy);}
+    .ometa-label{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+    .offer-tags-row{display:flex;gap:7px;flex-wrap:wrap;}
+    .otag{background:#e8eeff;color:var(--navy);font-size:0.75rem;padding:4px 12px;border-radius:10px;font-weight:500;}
+
+    /* SECTIONS */
+    .detail-section{background:white;border-radius:18px;box-shadow:var(--card-shadow);padding:24px;margin-bottom:20px;}
+    .ds-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--bg);}
+    .ds-text{font-size:0.87rem;color:var(--text);line-height:1.8;}
+    .ds-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+    .ds-list li{display:flex;align-items:flex-start;gap:8px;font-size:0.86rem;color:var(--text);line-height:1.5;}
+    .ds-list li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+    /* RIGHT SIDEBAR */
+    .sticky-right{position:sticky;top:90px;display:flex;flex-direction:column;gap:16px;}
+    .apply-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);padding:24px;border:2px solid var(--accent);}
+    .apply-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);margin-bottom:6px;}
+    .apply-deadline{font-size:0.8rem;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:6px;}
+    .deadline-red{color:#dc2626;font-weight:600;}
+    .btn-apply-big{display:block;width:100%;background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:12px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;transition:all 0.2s;margin-bottom:10px;}
+    .btn-apply-big:hover{opacity:0.9;transform:translateY(-1px);}
+    .btn-save-offer{display:block;width:100%;background:white;color:var(--navy);border:1.5px solid #dde3f0;border-radius:12px;padding:12px;font-size:0.88rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;transition:all 0.2s;}
+    .btn-save-offer:hover{background:var(--bg);border-color:var(--navy);}
+    .apply-perks{margin-top:16px;display:flex;flex-direction:column;gap:7px;}
+    .perk{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted);}
+    .perk-check{color:var(--accent);font-weight:700;}
+
+    .company-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);padding:20px;}
+    .cc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;color:var(--navy);margin-bottom:14px;}
+    .cc-item{display:flex;gap:8px;align-items:flex-start;font-size:0.8rem;color:var(--muted);margin-bottom:8px;}
+    .cc-item strong{color:var(--text);}
+    .btn-see-company{display:block;text-align:center;font-size:0.78rem;color:var(--accent);text-decoration:none;margin-top:12px;font-weight:500;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(7,26,58,0.6);z-index:200;align-items:center;justify-content:center;padding:24px;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:white;border-radius:22px;padding:32px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;}
+    .modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);margin-bottom:4px;}
+    .modal-sub{font-size:0.82rem;color:var(--muted);margin-bottom:24px;}
+    .form-group{margin-bottom:16px;}
+    label{font-size:0.73rem;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;}
+    .form-control,.form-select{width:100%;border:1.5px solid #e5eaf5;border-radius:10px;padding:10px 14px;font-size:0.87rem;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color 0.2s;outline:none;background:#fafbff;}
+    .form-control:focus,.form-select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,61,145,0.07);}
+    textarea.form-control{resize:vertical;min-height:90px;}
+    .upload-zone{border:2px dashed #c8d8ff;border-radius:12px;padding:20px;text-align:center;background:#f8f9ff;cursor:pointer;margin-bottom:16px;}
+    .upload-zone:hover{border-color:var(--navy);}
+    .upload-icon{font-size:1.5rem;margin-bottom:6px;}
+    .upload-text{font-size:0.8rem;color:var(--muted);}
+    .upload-text strong{color:var(--navy);display:block;}
+    .modal-actions{display:flex;gap:10px;margin-top:8px;}
+    .btn-submit{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:12px 28px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;flex:1;}
+    .btn-cancel{background:white;color:var(--muted);border:1.5px solid #dde3f0;border-radius:10px;padding:11px 20px;font-size:0.88rem;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+    /* SUCCESS */
+    .success-modal{display:none;position:fixed;inset:0;background:rgba(7,26,58,0.6);z-index:300;align-items:center;justify-content:center;}
+    .success-modal.open{display:flex;}
+    .success-card{background:white;border-radius:22px;padding:48px 40px;text-align:center;max-width:400px;}
+    .success-icon{font-size:3.5rem;margin-bottom:16px;}
+    .success-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--navy);margin-bottom:8px;}
+    .success-sub{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+    .btn-success{background:var(--navy);color:white;border:none;border-radius:10px;padding:12px 28px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-block;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Étudiant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">AH</div>
+    <div class="sidebar-user-info">
+      <span>Ahmed Hamdi</span>
+      <small>ING — Informatique</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_etudiant.html"><span class="nav-icon">🏠</span> Accueil</a>
+    <a class="nav-item" href="student_profile.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="student_applications.html"><span class="nav-icon">📋</span> Mes Candidatures</a>
+    <a class="nav-item active" href="offres.html"><span class="nav-icon">🔍</span> Offres de Stage</a>
+    <div class="nav-section-label">Réseau</div>
+    <a class="nav-item" href="student_teachers.html"><span class="nav-icon">👨‍🏫</span> Enseignants</a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <a href="offres.html" class="back-btn">← Retour aux offres</a>
+    <div class="topbar-title">Détail de l'offre</div>
+  </div>
+
+  <div class="content">
+    <div class="detail-layout">
+
+      <!-- LEFT -->
+      <div>
+        <div class="offer-header-card">
+          <div class="offer-company-row">
+            <div class="company-logo-big">💻</div>
+            <div>
+              <div class="company-name">Sagem Technologies</div>
+              <div class="company-location">📍 Tunis, Les Berges du Lac 2</div>
+            </div>
+            <div style="margin-left:auto;"><span style="background:#e6faf7;color:#059669;font-size:0.75rem;font-weight:700;padding:5px 14px;border-radius:12px;">Active</span></div>
+          </div>
+          <div class="offer-title-big">Développeur Full Stack React / Node.js</div>
+          <div class="offer-meta-grid">
+            <div class="ometa-item"><div class="ometa-icon">⏱</div><div class="ometa-val">3 mois</div><div class="ometa-label">Durée</div></div>
+            <div class="ometa-item"><div class="ometa-icon">📅</div><div class="ometa-val">Juillet 2026</div><div class="ometa-label">Début</div></div>
+            <div class="ometa-item"><div class="ometa-icon">🎓</div><div class="ometa-val">ING / Master</div><div class="ometa-label">Niveau requis</div></div>
+            <div class="ometa-item"><div class="ometa-icon">🏠</div><div class="ometa-val">Présentiel</div><div class="ometa-label">Modalité</div></div>
+          </div>
+          <div class="offer-tags-row">
+            <span class="otag">React</span><span class="otag">Node.js</span><span class="otag">MongoDB</span><span class="otag">REST API</span><span class="otag">Git</span><span class="otag">Agile</span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="ds-title">📄 Description du stage</div>
+          <div class="ds-text">Dans le cadre de notre croissance, Sagem Technologies recrute un stagiaire développeur Full Stack pour rejoindre notre équipe Produit. Vous travaillerez directement avec notre équipe de développeurs seniors sur des projets innovants dans le domaine des solutions B2B.</div>
+        </div>
+
+        <div class="detail-section">
+          <div class="ds-title">🎯 Missions</div>
+          <ul class="ds-list">
+            <li>Développer et maintenir des fonctionnalités frontend avec React.js</li>
+            <li>Concevoir et intégrer des APIs REST avec Node.js et Express</li>
+            <li>Gérer et optimiser les bases de données MongoDB</li>
+            <li>Participer aux revues de code et aux réunions Agile (Scrum)</li>
+            <li>Rédiger la documentation technique des composants développés</li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <div class="ds-title">✅ Profil recherché</div>
+          <ul class="ds-list">
+            <li>Étudiant en 3ème année ingénierie ou Master 2 en informatique</li>
+            <li>Maîtrise de JavaScript, React et des bases de Node.js</li>
+            <li>Connaissance des bases de données NoSQL (MongoDB) appréciée</li>
+            <li>Bonne communication et esprit d'équipe</li>
+            <li>Français et anglais courants</li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <div class="ds-title">🎁 Ce que nous offrons</div>
+          <ul class="ds-list">
+            <li>Encadrement par un mentor senior dédié</li>
+            <li>Environnement de travail moderne et stimulant</li>
+            <li>Indemnité de stage compétitive</li>
+            <li>Possibilité de CDI à l'issue du stage</li>
+            <li>Transport et tickets restaurant</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="sticky-right">
+
+        <div class="apply-card">
+          <div class="apply-card-title">Postuler à cette offre</div>
+          <div class="apply-deadline">📅 Date limite : <span class="deadline-red">30 Avril 2026</span></div>
+          <button class="btn-apply-big" onclick="openModal()">🚀 Postuler maintenant</button>
+          <button class="btn-save-offer">🔖 Sauvegarder l'offre</button>
+          <div class="apply-perks">
+            <div class="perk"><span class="perk-check">✓</span> Réponse sous 5 jours ouvrés</div>
+            <div class="perk"><span class="perk-check">✓</span> CV pré-rempli depuis votre profil</div>
+            <div class="perk"><span class="perk-check">✓</span> Encadrant assigné rapidement</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="cc-title">🏢 À propos de l'entreprise</div>
+          <div class="cc-item"><span>🏭</span><div><strong>Sagem Technologies</strong><br>Technologies de l'information</div></div>
+          <div class="cc-item"><span>👥</span><div>201–1000 employés</div></div>
+          <div class="cc-item"><span>📍</span><div>Tunis, Les Berges du Lac 2</div></div>
+          <div class="cc-item"><span>🌐</span><div>www.sagem-technologies.tn</div></div>
+          <div class="cc-item"><span>📋</span><div>2 offres actives</div></div>
+          <a href="#" class="btn-see-company">Voir le profil complet →</a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- APPLICATION MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <div class="modal-title">🚀 Postuler au stage</div>
+    <div class="modal-sub">Développeur Full Stack · Sagem Technologies</div>
+
+    <div class="form-group">
+      <label>Lettre de motivation</label>
+      <textarea class="form-control" placeholder="Présentez-vous et expliquez votre motivation pour ce stage..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>CV (déjà uploadé)</label>
+      <div style="display:flex;align-items:center;gap:10px;background:#f8f9ff;border:1.5px solid #e5eaf5;border-radius:10px;padding:10px 14px;">
+        <span>📄</span>
+        <span style="font-size:0.84rem;color:var(--navy);font-weight:500;">Ahmed_Hamdi_CV.pdf</span>
+        <span style="margin-left:auto;font-size:0.72rem;color:#059669;font-weight:600;">✓ Chargé</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Document complémentaire (optionnel)</label>
+      <div class="upload-zone">
+        <div class="upload-icon">📎</div>
+        <div class="upload-text"><strong>Glissez ou cliquez pour ajouter</strong>Portfolio, lettre de recommandation...</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Disponibilité de début</label>
+      <select class="form-select">
+        <option>Dès maintenant</option>
+        <option>Juillet 2026</option>
+        <option>Août 2026</option>
+        <option>Septembre 2026</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-submit" onclick="submitApplication()">Envoyer ma candidature →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="success-modal" id="successModal">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Candidature envoyée !</div>
+    <div class="success-sub">Votre candidature a été transmise à Sagem Technologies. Vous recevrez une réponse sous 5 jours ouvrés.</div>
+    <a href="student_applications.html" class="btn-success">Voir mes candidatures →</a>
+  </div>
+</div>
+
+<script>
+  function openModal(){ document.getElementById('applyModal').classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal(){ document.getElementById('applyModal').classList.remove('open'); document.body.style.overflow=''; }
+  function submitApplication(){
+    document.getElementById('applyModal').classList.remove('open');
+    document.getElementById('successModal').classList.add('open');
+  }
+  document.getElementById('applyModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+  document.getElementById('successModal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+</script>
+</body>
+</html>

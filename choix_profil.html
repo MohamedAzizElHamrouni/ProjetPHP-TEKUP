@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choisir votre profil — Gestion des Stages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#0b3d91;--navy-dark:#071a3a;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280; }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:'DM Sans',sans-serif;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;}
+
+    nav {
+      background: rgba(7,26,58,0.97);
+      padding: 18px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:white; text-decoration:none; }
+    .nav-logo span { color:var(--accent); }
+    .back-link { color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.83rem; transition:color 0.2s; }
+    .back-link:hover { color:white; }
+
+    .hero-strip {
+      background: linear-gradient(135deg, var(--navy-dark), #0d2a5e);
+      padding: 52px 32px 48px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-strip::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 80% at 50% 50%, rgba(0,201,167,0.1) 0%, transparent 70%); }
+    .hero-strip-inner { position:relative; z-index:1; }
+    .step-indicator { display:inline-flex; gap:6px; margin-bottom:20px; }
+    .step-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.2); }
+    .step-dot.done { background:var(--accent); }
+    .step-dot.active { background:white; width:20px; border-radius:4px; }
+    .hero-strip h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:1.8rem; color:white; margin-bottom:10px; }
+    .hero-strip p { color:rgba(255,255,255,0.55); font-size:0.9rem; }
+
+    main { flex:1; display:flex; align-items:center; justify-content:center; padding:48px 32px; }
+
+    .profiles-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:920px; width:100%; }
+
+    .profile-card {
+      background:white; border-radius:22px; padding:40px 30px;
+      text-align:center; box-shadow:0 4px 24px rgba(11,61,145,0.09);
+      border:2px solid transparent; transition:all 0.3s; cursor:pointer;
+      text-decoration:none; display:block;
+    }
+    .profile-card:hover { border-color:var(--navy); transform:translateY(-8px); box-shadow:0 20px 48px rgba(11,61,145,0.16); }
+    .profile-card.featured { border-color:var(--accent); }
+
+    .card-icon-wrap { width:80px; height:80px; border-radius:24px; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+    .iw-blue { background:linear-gradient(135deg,#e8eeff,#c8d8ff); }
+    .iw-teal { background:linear-gradient(135deg,#e6faf7,#c0f0e8); }
+    .iw-orange { background:linear-gradient(135deg,#fff4e3,#ffe0a0); }
+
+    .card-title { font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:var(--navy); margin-bottom:8px; }
+    .card-desc { font-size:0.82rem; color:var(--muted); line-height:1.65; margin-bottom:20px; }
+
+    .card-features { text-align:left; margin-bottom:26px; display:flex; flex-direction:column; gap:8px; }
+    .cf-item { display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text); }
+    .cf-check { color:var(--accent); font-weight:700; font-size:0.9rem; flex-shrink:0; }
+
+    .btn-card { display:block; background:var(--navy); color:white; border-radius:10px; padding:11px 24px; font-size:0.85rem; font-weight:700; text-decoration:none; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+    .btn-card:hover { background:var(--accent); color:var(--navy-dark); }
+    .profile-card.featured .btn-card { background:var(--accent); color:var(--navy-dark); }
+    .profile-card.featured .btn-card:hover { background:#00b898; }
+
+    .featured-badge { background:var(--accent); color:var(--navy-dark); font-size:0.68rem; font-weight:700; padding:4px 10px; border-radius:20px; letter-spacing:0.06em; text-transform:uppercase; display:inline-block; margin-bottom:14px; }
+
+    footer { background:var(--navy-dark); color:rgba(255,255,255,0.4); text-align:center; padding:20px; font-size:0.78rem; }
+    footer strong { color:var(--accent); }
+
+    @media(max-width:768px){ .profiles-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Gestion<span>Stages</span></a>
+  <a href="index.html" class="back-link">← Retour à l'accueil</a>
+</nav>
+
+<div class="hero-strip">
+  <div class="hero-strip-inner">
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+    <h1>Choisissez votre profil</h1>
+    <p>Sélectionnez le type de compte qui correspond à votre rôle</p>
+  </div>
+</div>
+
+<main>
+  <div class="profiles-grid">
+
+    <a href="dashboard_etudiant.html" class="profile-card">
+      <div class="card-icon-wrap iw-blue">🎓</div>
+      <div class="card-title">Étudiant</div>
+      <div class="card-desc">Accédez aux offres de stages et gérez vos candidatures.</div>
+      <div class="card-features">
+        <div class="cf-item"><span class="cf-check">✓</span> Parcourir les offres</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Postuler en un clic</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Suivi des candidatures</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Contact enseignants</div>
+      </div>
+      <div class="btn-card">Continuer en tant qu'étudiant →</div>
+    </a>
+
+    <a href="dashboard_enseignant.html" class="profile-card featured">
+      <div class="featured-badge">⭐ Encadrant</div>
+      <div class="card-icon-wrap iw-teal">👨‍🏫</div>
+      <div class="card-title">Enseignant</div>
+      <div class="card-desc">Encadrez vos étudiants et suivez leur progression en stage.</div>
+      <div class="card-features">
+        <div class="cf-item"><span class="cf-check">✓</span> Tableau de suivi étudiant</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Publications et annonces</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Messagerie intégrée</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Rapports et statistiques</div>
+      </div>
+      <div class="btn-card">Continuer en tant qu'enseignant →</div>
+    </a>
+
+    <a href="dashboard_entreprise.html" class="profile-card">
+      <div class="card-icon-wrap iw-orange">🏢</div>
+      <div class="card-title">Entreprise</div>
+      <div class="card-desc">Publiez vos offres et gérez les candidatures reçues.</div>
+      <div class="card-features">
+        <div class="cf-item"><span class="cf-check">✓</span> Publier des offres</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Gérer les candidatures</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Consulter les CVs</div>
+        <div class="cf-item"><span class="cf-check">✓</span> Notifications en temps réel</div>
+      </div>
+      <div class="btn-card">Continuer en tant qu'entreprise →</div>
+    </a>
+
+  </div>
+</main>
+
+<footer>© 2026 <strong>GestionStages</strong> — Tous les droits réservés</footer>
+
+</body>
+</html>

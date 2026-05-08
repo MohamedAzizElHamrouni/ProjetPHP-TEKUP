@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offres de Stage — GestionStages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--navy-light));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:white;font-size:1rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .content{padding:32px;flex:1;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;margin-bottom:28px;}
+
+    /* SEARCH BAR */
+    .search-hero{background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:18px;padding:24px 28px;margin-bottom:24px;}
+    .search-row{display:flex;gap:10px;}
+    .search-input-wrap{flex:1;position:relative;}
+    .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1rem;color:var(--muted);}
+    .search-input{width:100%;border:none;border-radius:10px;padding:12px 14px 12px 40px;font-size:0.88rem;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;}
+    .search-select{border:none;border-radius:10px;padding:12px 16px;font-size:0.85rem;font-family:'DM Sans',sans-serif;color:var(--text);background:white;outline:none;cursor:pointer;}
+    .btn-search{background:var(--accent);color:var(--navy-dark);border:none;border-radius:10px;padding:12px 24px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .search-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+    .stag{background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 14px;font-size:0.75rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+    .stag:hover{background:rgba(255,255,255,0.25);}
+
+    /* FILTERS + RESULTS */
+    .main-layout{display:grid;grid-template-columns:240px 1fr;gap:24px;}
+
+    /* FILTER PANEL */
+    .filter-panel{background:white;border-radius:16px;box-shadow:var(--card-shadow);padding:20px;height:fit-content;position:sticky;top:90px;}
+    .filter-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #f0f4ff;}
+    .filter-section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+    .filter-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;color:var(--navy);margin-bottom:12px;}
+    .filter-option{display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer;}
+    .filter-option input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;cursor:pointer;}
+    .filter-option label{font-size:0.82rem;color:var(--text);cursor:pointer;}
+    .filter-count{margin-left:auto;font-size:0.7rem;background:var(--bg);color:var(--muted);padding:1px 7px;border-radius:8px;font-weight:500;}
+    .btn-reset-filter{background:none;border:none;color:var(--muted);font-size:0.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;margin-top:4px;}
+
+    /* RESULTS */
+    .results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .results-count{font-size:0.85rem;color:var(--muted);}
+    .results-count strong{color:var(--navy);}
+    .sort-select{border:1.5px solid #dde3f0;border-radius:8px;padding:7px 12px;font-size:0.8rem;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;background:white;}
+
+    /* OFFER CARDS */
+    .offers-list{display:flex;flex-direction:column;gap:14px;}
+    .offer-card{background:white;border-radius:16px;padding:24px;box-shadow:var(--card-shadow);border:1.5px solid transparent;transition:all 0.25s;cursor:pointer;}
+    .offer-card:hover{border-color:#c8d8ff;transform:translateX(4px);}
+    .offer-card.featured{border-color:var(--accent);}
+    .offer-header{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px;}
+    .offer-logo-big{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#e8eeff,#c8d8ff);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .offer-main{flex:1;}
+    .offer-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);margin-bottom:3px;}
+    .offer-company{font-size:0.82rem;color:var(--muted);}
+    .offer-badges{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+    .obadge{padding:3px 10px;border-radius:8px;font-size:0.7rem;font-weight:600;}
+    .ob-new{background:#e6faf7;color:#059669;}
+    .ob-urgent{background:#fff8e6;color:#d97706;}
+    .ob-pfe{background:#e8eeff;color:#4f46e5;}
+    .offer-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+    .otag{background:var(--bg);color:var(--navy);font-size:0.72rem;padding:3px 10px;border-radius:8px;font-weight:500;}
+    .offer-footer{display:flex;align-items:center;justify-content:space-between;}
+    .offer-meta-row{display:flex;gap:16px;font-size:0.76rem;color:var(--muted);}
+    .offer-meta-row span{display:flex;align-items:center;gap:4px;}
+    .btn-postuler{background:var(--navy);color:white;border:none;border-radius:10px;padding:9px 22px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-postuler:hover{background:var(--accent);color:var(--navy-dark);}
+    .offer-card.featured .btn-postuler{background:var(--accent);color:var(--navy-dark);}
+    .offer-card.featured .btn-postuler:hover{background:#00b898;}
+    .featured-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);}
+
+    /* PAGINATION */
+    .pagination{display:flex;justify-content:center;gap:8px;margin-top:28px;}
+    .page-btn{width:36px;height:36px;border-radius:8px;border:1.5px solid #dde3f0;background:white;font-size:0.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text);}
+    .page-btn:hover,.page-btn.active{background:var(--navy);color:white;border-color:var(--navy);}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Étudiant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">AH</div>
+    <div class="sidebar-user-info">
+      <span>Ahmed Hamdi</span>
+      <small>ING — Informatique</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_etudiant.html"><span class="nav-icon">🏠</span> Accueil</a>
+    <a class="nav-item" href="student_profile.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item" href="student_applications.html"><span class="nav-icon">📋</span> Mes Candidatures</a>
+    <a class="nav-item active" href="offres.html"><span class="nav-icon">🔍</span> Offres de Stage</a>
+    <div class="nav-section-label">Réseau</div>
+    <a class="nav-item" href="student_teachers.html"><span class="nav-icon">👨‍🏫</span> Enseignants</a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Offres de Stage</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;">AH</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-title">Trouver un stage</div>
+    <div class="page-sub">48 offres disponibles correspondant à votre profil</div>
+
+    <!-- SEARCH -->
+    <div class="search-hero">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" placeholder="Poste, compétence, entreprise...">
+        </div>
+        <select class="search-select">
+          <option>Toutes les villes</option>
+          <option>Tunis</option>
+          <option>Sfax</option>
+          <option>Sousse</option>
+          <option>Monastir</option>
+        </select>
+        <button class="btn-search">Rechercher</button>
+      </div>
+      <div class="search-tags">
+        <span>Suggestions :</span>
+        <span class="stag">Développement Web</span>
+        <span class="stag">Data Science</span>
+        <span class="stag">Intelligence Artificielle</span>
+        <span class="stag">Réseaux</span>
+        <span class="stag">DevOps</span>
+      </div>
+    </div>
+
+    <div class="main-layout">
+
+      <!-- FILTERS -->
+      <div class="filter-panel">
+        <div class="filter-section">
+          <div class="filter-title">Domaine</div>
+          <div class="filter-option"><input type="checkbox" id="f1" checked><label for="f1">Développement</label><span class="filter-count">18</span></div>
+          <div class="filter-option"><input type="checkbox" id="f2"><label for="f2">Data / IA</label><span class="filter-count">9</span></div>
+          <div class="filter-option"><input type="checkbox" id="f3"><label for="f3">Réseaux</label><span class="filter-count">7</span></div>
+          <div class="filter-option"><input type="checkbox" id="f4"><label for="f4">DevOps / Cloud</label><span class="filter-count">5</span></div>
+          <div class="filter-option"><input type="checkbox" id="f5"><label for="f5">Gestion / ERP</label><span class="filter-count">4</span></div>
+          <div class="filter-option"><input type="checkbox" id="f6"><label for="f6">Design / UX</label><span class="filter-count">5</span></div>
+        </div>
+        <div class="filter-section">
+          <div class="filter-title">Durée</div>
+          <div class="filter-option"><input type="checkbox" id="d1"><label for="d1">1–2 mois</label></div>
+          <div class="filter-option"><input type="checkbox" id="d2"><label for="d2">3 mois</label></div>
+          <div class="filter-option"><input type="checkbox" id="d3"><label for="d3">4–6 mois</label></div>
+          <div class="filter-option"><input type="checkbox" id="d4"><label for="d4">PFE (6 mois)</label></div>
+        </div>
+        <div class="filter-section">
+          <div class="filter-title">Type</div>
+          <div class="filter-option"><input type="checkbox" id="t1"><label for="t1">Stage d'été</label></div>
+          <div class="filter-option"><input type="checkbox" id="t2"><label for="t2">PFE</label></div>
+          <div class="filter-option"><input type="checkbox" id="t3"><label for="t3">Stage PFA</label></div>
+        </div>
+        <div class="filter-section">
+          <div class="filter-title">Localisation</div>
+          <div class="filter-option"><input type="checkbox" id="l1"><label for="l1">Tunis</label></div>
+          <div class="filter-option"><input type="checkbox" id="l2"><label for="l2">Sfax</label></div>
+          <div class="filter-option"><input type="checkbox" id="l3"><label for="l3">Sousse</label></div>
+          <div class="filter-option"><input type="checkbox" id="l4"><label for="l4">Télétravail</label></div>
+        </div>
+        <button class="btn-reset-filter">Réinitialiser les filtres</button>
+      </div>
+
+      <!-- RESULTS -->
+      <div>
+        <div class="results-header">
+          <div class="results-count"><strong>48</strong> offres trouvées</div>
+          <select class="sort-select">
+            <option>Plus récent d'abord</option>
+            <option>Pertinence</option>
+            <option>Durée croissante</option>
+          </select>
+        </div>
+
+        <div class="offers-list">
+
+          <div class="offer-card featured" onclick="window.location='offre_detail.html'">
+            <div class="offer-header">
+              <div class="offer-logo-big">💻</div>
+              <div class="offer-main">
+                <div class="featured-label">⭐ Recommandé pour vous</div>
+                <div class="offer-title">Développeur Full Stack React / Node.js</div>
+                <div class="offer-company">Sagem Technologies • Tunis, Les Berges du Lac</div>
+              </div>
+              <div class="offer-badges"><span class="obadge ob-new">Nouveau</span></div>
+            </div>
+            <div class="offer-tags">
+              <span class="otag">React</span><span class="otag">Node.js</span><span class="otag">MongoDB</span><span class="otag">REST API</span>
+            </div>
+            <div class="offer-footer">
+              <div class="offer-meta-row">
+                <span>⏱ 3 mois</span>
+                <span>📅 Début : Juillet 2026</span>
+                <span>🏠 Présentiel</span>
+              </div>
+              <button class="btn-postuler">Postuler →</button>
+            </div>
+          </div>
+
+          <div class="offer-card" onclick="window.location='offre_detail.html'">
+            <div class="offer-header">
+              <div class="offer-logo-big">📊</div>
+              <div class="offer-main">
+                <div class="offer-title">Stage Data Science & Machine Learning</div>
+                <div class="offer-company">Sofrecom • Tunis, Lac 2</div>
+              </div>
+              <div class="offer-badges"><span class="obadge ob-pfe">PFE</span></div>
+            </div>
+            <div class="offer-tags">
+              <span class="otag">Python</span><span class="otag">TensorFlow</span><span class="otag">SQL</span><span class="otag">Power BI</span>
+            </div>
+            <div class="offer-footer">
+              <div class="offer-meta-row">
+                <span>⏱ 6 mois</span>
+                <span>📅 Début : Juin 2026</span>
+                <span>🏠 Hybride</span>
+              </div>
+              <button class="btn-postuler">Postuler →</button>
+            </div>
+          </div>
+
+          <div class="offer-card" onclick="window.location='offre_detail.html'">
+            <div class="offer-header">
+              <div class="offer-logo-big">🔐</div>
+              <div class="offer-main">
+                <div class="offer-title">Stage Cybersécurité & Tests d'intrusion</div>
+                <div class="offer-company">Orange Tunisie • Sfax</div>
+              </div>
+              <div class="offer-badges"><span class="obadge ob-urgent">Urgent</span></div>
+            </div>
+            <div class="offer-tags">
+              <span class="otag">Kali Linux</span><span class="otag">Réseaux</span><span class="otag">Pentest</span>
+            </div>
+            <div class="offer-footer">
+              <div class="offer-meta-row">
+                <span>⏱ 6 mois</span>
+                <span>📅 Immédiat</span>
+                <span>🏠 Présentiel</span>
+              </div>
+              <button class="btn-postuler">Postuler →</button>
+            </div>
+          </div>
+
+          <div class="offer-card" onclick="window.location='offre_detail.html'">
+            <div class="offer-header">
+              <div class="offer-logo-big">☁️</div>
+              <div class="offer-main">
+                <div class="offer-title">Stage DevOps & Cloud (AWS / Azure)</div>
+                <div class="offer-company">Vermeg • Tunis, Centre-ville</div>
+              </div>
+              <div class="offer-badges"><span class="obadge ob-new">Nouveau</span></div>
+            </div>
+            <div class="offer-tags">
+              <span class="otag">Docker</span><span class="otag">Kubernetes</span><span class="otag">AWS</span><span class="otag">CI/CD</span>
+            </div>
+            <div class="offer-footer">
+              <div class="offer-meta-row">
+                <span>⏱ 4 mois</span>
+                <span>📅 Début : Juin 2026</span>
+                <span>🏠 Hybride</span>
+              </div>
+              <button class="btn-postuler">Postuler →</button>
+            </div>
+          </div>
+
+          <div class="offer-card" onclick="window.location='offre_detail.html'">
+            <div class="offer-header">
+              <div class="offer-logo-big">📱</div>
+              <div class="offer-main">
+                <div class="offer-title">Stage Développeur Mobile Flutter / Dart</div>
+                <div class="offer-company">Wevioo • Tunis, Ariana</div>
+              </div>
+              <div class="offer-badges"><span class="obadge ob-pfe">PFE</span></div>
+            </div>
+            <div class="offer-tags">
+              <span class="otag">Flutter</span><span class="otag">Dart</span><span class="otag">Firebase</span>
+            </div>
+            <div class="offer-footer">
+              <div class="offer-meta-row">
+                <span>⏱ 6 mois</span>
+                <span>📅 Début : Mai 2026</span>
+                <span>🏠 Présentiel</span>
+              </div>
+              <button class="btn-postuler">Postuler →</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="pagination">
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">4</button>
+          <button class="page-btn">→</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll('.page-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

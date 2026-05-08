@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Étudiants — GestionStages Enseignant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .content{padding:32px;flex:1;}
+    .page-header{margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .scard{background:white;border-radius:14px;padding:18px 20px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:14px;}
+    .scard-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .si-blue{background:linear-gradient(135deg,#e8eeff,#c8d8ff);}
+    .si-green{background:linear-gradient(135deg,#e6faf7,#c0f0e8);}
+    .si-orange{background:linear-gradient(135deg,#fff4e3,#ffe0a0);}
+    .si-red{background:linear-gradient(135deg,#ffe8e8,#ffc5c5);}
+    .scard-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--navy);}
+    .scard-label{font-size:0.72rem;color:var(--muted);margin-top:1px;}
+
+    /* FILTERS */
+    .toolbar{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap;align-items:center;}
+    .search-bar{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid #dde3f0;border-radius:12px;padding:9px 16px;flex:1;max-width:320px;}
+    .search-bar input{border:none;outline:none;font-size:0.84rem;background:transparent;font-family:'DM Sans',sans-serif;color:var(--text);width:100%;}
+    .filter-select{background:white;border:1.5px solid #dde3f0;border-radius:10px;padding:9px 14px;font-size:0.84rem;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer;outline:none;}
+    .filter-select:focus{border-color:var(--navy);}
+
+    /* TABLE */
+    .table-card{background:white;border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;}
+    .table-card table{width:100%;border-collapse:collapse;}
+    .table-card th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:14px 20px;text-align:left;border-bottom:2px solid #f0f4ff;background:#fafbff;}
+    .table-card td{padding:14px 20px;font-size:0.84rem;color:var(--text);border-bottom:1px solid #f8f9ff;}
+    .table-card tr:last-child td{border-bottom:none;}
+    .table-card tr:hover td{background:#f8faff;}
+    .student-cell{display:flex;align-items:center;gap:12px;}
+    .stu-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.78rem;color:white;flex-shrink:0;}
+    .stu-name{font-weight:600;color:var(--navy);font-size:0.85rem;}
+    .stu-email{font-size:0.73rem;color:var(--muted);}
+    .status-pill{font-size:0.7rem;font-weight:600;padding:4px 12px;border-radius:10px;display:inline-block;}
+    .sp-green{background:#e6faf7;color:#059669;}
+    .sp-orange{background:#fff8e6;color:#d97706;}
+    .sp-blue{background:#e8eeff;color:#4f46e5;}
+    .sp-gray{background:#f3f4f6;color:#6b7280;}
+    .prog-bar{height:6px;background:#f0f4ff;border-radius:6px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;}
+    .prog-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--navy-light));}
+    .prog-label{font-size:0.72rem;color:var(--muted);margin-left:6px;}
+    .actions-cell{display:flex;gap:6px;}
+    .btn-sm{padding:5px 12px;border-radius:8px;font-size:0.74rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-eval{background:#e8eeff;color:var(--navy);}
+    .btn-eval:hover{background:var(--navy);color:white;}
+    .btn-msg{background:var(--bg);color:var(--text);border:1px solid #dde3f0;}
+    .btn-msg:hover{background:#e8eeff;}
+    .btn-view{background:#e6faf7;color:#059669;}
+    .btn-view:hover{background:#059669;color:white;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Enseignant</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">👨‍🏫</div>
+    <div class="sidebar-user-info">
+      <span>Prof. Jean Béchir</span>
+      <small>Informatique · ISAMM</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_enseignant.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_enseignant.html"><span class="nav-icon">👤</span> Mon Profil</a>
+    <a class="nav-item active" href="mes_etudiants.html"><span class="nav-icon">🎓</span> Mes Étudiants</a>
+    <a class="nav-item" href="stages_encadres.html"><span class="nav-icon">📋</span> Stages encadrés</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="statistiques_enseignant.html"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages_enseignant.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="notifications_enseignant.html"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Mes Étudiants</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <div class="avatar" style="width:36px;height:36px;border-radius:50%;font-size:1rem;">👨‍🏫</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🎓 Mes Étudiants</div>
+        <div class="page-sub">Suivi et encadrement des étudiants en stage</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="scard">
+        <div class="scard-icon si-blue">🎓</div>
+        <div><div class="scard-num">8</div><div class="scard-label">Étudiants encadrés</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-green">✅</div>
+        <div><div class="scard-num">3</div><div class="scard-label">Stages validés</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-orange">⏳</div>
+        <div><div class="scard-num">3</div><div class="scard-label">En cours</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-red">📝</div>
+        <div><div class="scard-num">5</div><div class="scard-label">Rapports à évaluer</div></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Rechercher un étudiant...">
+      </div>
+      <select class="filter-select">
+        <option>Tous les statuts</option>
+        <option>En cours</option>
+        <option>Validé</option>
+        <option>En attente</option>
+        <option>Rapport à évaluer</option>
+      </select>
+      <select class="filter-select">
+        <option>Tous niveaux</option>
+        <option>ING-1</option>
+        <option>ING-2</option>
+        <option>ING-3</option>
+        <option>Master 1</option>
+        <option>Master 2</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Étudiant</th>
+            <th>Niveau</th>
+            <th>Entreprise / Sujet</th>
+            <th>Avancement</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,var(--accent),var(--navy-light));">AH</div>
+                <div><div class="stu-name">Ahmed Hamdi</div><div class="stu-email">ahmed.hamdi@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>ING-3</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Sagem Technologies</div><div style="font-size:0.72rem;color:var(--muted);">Développement Web Full Stack</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div><span class="prog-label">100%</span></td>
+            <td><span class="status-pill sp-green">Validé</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-eval">📝 Évaluer</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+                <div><div class="stu-name">Sara Ben Amor</div><div class="stu-email">sara.benamor@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>Master 2</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Sofrecom</div><div style="font-size:0.72rem;color:var(--muted);">Data Science & IA</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:65%"></div></div><span class="prog-label">65%</span></td>
+            <td><span class="status-pill sp-orange">En cours</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-eval">📝 Évaluer</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#059669,#10b981);">KM</div>
+                <div><div class="stu-name">Karim Mansouri</div><div class="stu-email">karim.mansouri@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>ING-2</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Orange Tunisie</div><div style="font-size:0.72rem;color:var(--muted);">Réseaux & Télécommunications</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:40%"></div></div><span class="prog-label">40%</span></td>
+            <td><span class="status-pill sp-orange">En cours</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-view">👁 Voir</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#dc2626,#ef4444);">LT</div>
+                <div><div class="stu-name">Leila Trabelsi</div><div class="stu-email">leila.trabelsi@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>Master 1</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Attijari Bank</div><div style="font-size:0.72rem;color:var(--muted);">Développement d'application mobile</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div><span class="prog-label">80%</span></td>
+            <td><span class="status-pill sp-blue">Rapport à évaluer</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-eval">📝 Évaluer</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">MG</div>
+                <div><div class="stu-name">Mohamed Gharbi</div><div class="stu-email">med.gharbi@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>ING-3</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">—</div><div style="font-size:0.72rem;color:var(--muted);">Stage non encore débuté</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:0%"></div></div><span class="prog-label">0%</span></td>
+            <td><span class="status-pill sp-gray">En attente</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-view">👁 Voir</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);">NA</div>
+                <div><div class="stu-name">Nour Ayari</div><div class="stu-email">nour.ayari@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>ING-1</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">STB Bank</div><div style="font-size:0.72rem;color:var(--muted);">Cybersécurité & Audit</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:55%"></div></div><span class="prog-label">55%</span></td>
+            <td><span class="status-pill sp-orange">En cours</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-view">👁 Voir</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#0891b2,#06b6d4);">RB</div>
+                <div><div class="stu-name">Rania Bouaziz</div><div class="stu-email">rania.bouaziz@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>Master 2</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Telnet Holding</div><div style="font-size:0.72rem;color:var(--muted);">UX/UI Design & Développement</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div><span class="prog-label">100%</span></td>
+            <td><span class="status-pill sp-green">Validé</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-eval">📝 Évaluer</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="student-cell">
+                <div class="stu-av" style="background:linear-gradient(135deg,#be185d,#ec4899);">FS</div>
+                <div><div class="stu-name">Firas Slama</div><div class="stu-email">firas.slama@isamm.tn</div></div>
+              </div>
+            </td>
+            <td>ING-2</td>
+            <td><div style="font-size:0.83rem;font-weight:500;">Vermeg</div><div style="font-size:0.72rem;color:var(--muted);">Backend Java & Microservices</div></td>
+            <td><div class="prog-bar"><div class="prog-fill" style="width:90%"></div></div><span class="prog-label">90%</span></td>
+            <td><span class="status-pill sp-blue">Rapport à évaluer</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-sm btn-eval">📝 Évaluer</button>
+                <button class="btn-sm btn-msg">💬</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelector('.search-bar input').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('tbody tr').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

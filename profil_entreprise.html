@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compléter mon profil — Entreprise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#071a3a;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);display:flex;flex-direction:column;min-height:100vh;}
+    nav{background:rgba(7,26,58,0.97);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;text-decoration:none;}
+    .nav-logo span{color:var(--accent);}
+    .back-link{color:rgba(255,255,255,0.55);text-decoration:none;font-size:0.83rem;transition:color 0.2s;}
+    .back-link:hover{color:white;}
+    .hero-strip{background:linear-gradient(135deg,#071a3a,#0f2b5b);padding:40px 32px 36px;text-align:center;position:relative;overflow:hidden;}
+    .hero-strip::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(0,201,167,0.1) 0%,transparent 70%);}
+    .hero-inner{position:relative;z-index:1;}
+    .step-indicator{display:inline-flex;gap:6px;margin-bottom:16px;}
+    .step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);}
+    .step-dot.done{background:var(--accent);}
+    .step-dot.active{background:white;width:20px;border-radius:4px;}
+    .hero-strip h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:white;margin-bottom:6px;}
+    .hero-strip p{color:rgba(255,255,255,0.5);font-size:0.85rem;}
+    main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 32px;}
+    .form-layout{display:grid;grid-template-columns:260px 1fr;gap:28px;max-width:900px;width:100%;}
+    .left-card{background:white;border-radius:18px;box-shadow:0 4px 24px rgba(11,61,145,0.09);padding:28px;text-align:center;height:fit-content;}
+    .logo-zone{width:110px;height:110px;border-radius:20px;margin:0 auto 16px;background:linear-gradient(135deg,#e6faf7,#c0f0e8);border:3px solid white;box-shadow:0 4px 16px rgba(11,61,145,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;font-size:3rem;}
+    .logo-zone .overlay{position:absolute;inset:0;background:rgba(11,61,145,0.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;}
+    .logo-zone:hover .overlay{opacity:1;}
+    .company-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);margin-bottom:4px;}
+    .company-sector{font-size:0.75rem;color:var(--muted);margin-bottom:16px;}
+    .progress-wrap{margin-top:16px;}
+    .progress-label-row{display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted);margin-bottom:6px;}
+    .progress-bar{height:6px;background:#f0f4ff;border-radius:6px;overflow:hidden;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#009980);border-radius:6px;width:50%;}
+    .tips{margin-top:20px;text-align:left;}
+    .tip-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #f0f4ff;font-size:0.75rem;color:var(--muted);}
+    .tip-item:last-child{border-bottom:none;}
+    .tip-icon{font-size:0.9rem;flex-shrink:0;margin-top:1px;}
+    .form-card{background:white;border-radius:18px;box-shadow:0 4px 24px rgba(11,61,145,0.09);padding:32px;}
+    .section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--bg);}
+    .form-section{margin-bottom:28px;}
+    label{font-size:0.73rem;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.05em;}
+    .form-control,.form-select{width:100%;border:1.5px solid #e5eaf5;border-radius:10px;padding:10px 14px;font-size:0.87rem;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color 0.2s;outline:none;background:#fafbff;}
+    .form-control:focus,.form-select:focus{border-color:var(--navy);background:white;box-shadow:0 0 0 3px rgba(11,61,145,0.07);}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .form-group{margin-bottom:14px;}
+    textarea.form-control{resize:vertical;min-height:80px;}
+    .logo-upload-zone{border:2px dashed #c8d8ff;border-radius:12px;padding:20px;text-align:center;background:#f8f9ff;cursor:pointer;transition:all 0.2s;}
+    .logo-upload-zone:hover{border-color:var(--navy);background:#e8eeff;}
+    .logo-upload-text strong{display:block;font-size:0.84rem;color:var(--navy);margin-bottom:3px;}
+    .logo-upload-text span{font-size:0.75rem;color:var(--muted);}
+    .domaines-wrap{display:flex;gap:8px;}
+    .domaines-wrap input{flex:1;}
+    .btn-add{background:var(--navy);color:white;border:none;border-radius:8px;padding:0 16px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+    .tag{background:#e6faf7;color:#065f46;padding:5px 12px;border-radius:20px;font-size:0.78rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;}
+    .tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem;padding:0;}
+    .tag button:hover{color:#dc2626;}
+    .social-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .social-input-wrap{position:relative;}
+    .social-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:0.85rem;color:var(--muted);}
+    .social-input{padding-left:38px !important;}
+    .form-actions{display:flex;gap:12px;margin-top:8px;}
+    .btn-save{background:linear-gradient(135deg,#071a3a,var(--navy));color:white;border:none;border-radius:10px;padding:12px 28px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-save:hover{opacity:0.9;transform:translateY(-1px);}
+    .btn-later{background:white;color:var(--muted);border:1.5px solid #dde3f0;border-radius:10px;padding:11px 22px;font-size:0.88rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    footer{background:var(--navy-dark);color:rgba(255,255,255,0.4);text-align:center;padding:20px;font-size:0.78rem;}
+    footer strong{color:var(--accent);}
+    @media(max-width:768px){.form-layout{grid-template-columns:1fr;}.form-grid,.social-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Gestion<span>Stages</span></a>
+  <a href="choix_profil.html" class="back-link">← Changer de profil</a>
+</nav>
+
+<div class="hero-strip">
+  <div class="hero-inner">
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+    </div>
+    <h2>Complétez votre profil entreprise</h2>
+    <p>Un profil complet attire davantage de candidats qualifiés</p>
+  </div>
+</div>
+
+<main>
+  <div class="form-layout">
+    <div class="left-card">
+      <div class="logo-zone" onclick="document.getElementById('logoInput').click()">
+        🏢
+        <div class="overlay">📷</div>
+        <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="previewLogo(event)">
+      </div>
+      <div class="company-name">Nom de l'entreprise</div>
+      <div class="company-sector">Secteur d'activité</div>
+      <div class="progress-wrap">
+        <div class="progress-label-row"><span>Complétion</span><span>50%</span></div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+      </div>
+      <div class="tips">
+        <div class="tip-item"><span class="tip-icon">🖼️</span>Ajoutez votre logo pour être reconnu instantanément</div>
+        <div class="tip-item"><span class="tip-icon">📝</span>Une description claire attire les meilleurs profils</div>
+        <div class="tip-item"><span class="tip-icon">🔗</span>Ajoutez vos liens sociaux pour plus de crédibilité</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-section">
+        <div class="section-title">🏢 Informations générales</div>
+        <div class="form-group"><label>Nom de l'entreprise</label><input type="text" class="form-control" placeholder="Ex: Sagem Technologies"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Secteur d'activité</label>
+            <select class="form-select">
+              <option value="">Sélectionner...</option>
+              <option>Technologies de l'information</option>
+              <option>Télécommunications</option>
+              <option>Finance & Banque</option>
+              <option>Industrie</option>
+              <option>Commerce & Retail</option>
+              <option>Santé</option>
+              <option>Conseil & Audit</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Taille de l'entreprise</label>
+            <select class="form-select">
+              <option>1–10 employés</option>
+              <option>11–50 employés</option>
+              <option>51–200 employés</option>
+              <option>201–1000 employés</option>
+              <option>+1000 employés</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea class="form-control" placeholder="Décrivez votre entreprise, vos activités, votre culture..."></textarea></div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">📍 Coordonnées</div>
+        <div class="form-group"><label>Email RH / Recrutement</label><input type="email" class="form-control" placeholder="rh@entreprise.com"></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Téléphone</label><input type="tel" class="form-control" placeholder="+216 XX XXX XXX"></div>
+          <div class="form-group"><label>Site web</label><input type="url" class="form-control" placeholder="https://www.entreprise.com"></div>
+        </div>
+        <div class="form-group"><label>Adresse</label><input type="text" class="form-control" placeholder="Rue, Ville, Code postal"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🏷️ Domaines de recrutement</div>
+        <div class="domaines-wrap">
+          <input type="text" class="form-control" id="domaineInput" placeholder="Ex: Développement, Data, Réseau...">
+          <button class="btn-add" onclick="addDomaine()">+ Ajouter</button>
+        </div>
+        <div class="tags" id="domaineTags">
+          <span class="tag">Informatique <button onclick="removeTag(this)">×</button></span>
+          <span class="tag">Réseaux <button onclick="removeTag(this)">×</button></span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🔗 Réseaux sociaux</div>
+        <div class="social-grid">
+          <div class="form-group">
+            <label>LinkedIn</label>
+            <div class="social-input-wrap">
+              <span class="social-prefix">in/</span>
+              <input type="text" class="form-control social-input" placeholder="nom-entreprise">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Facebook</label>
+            <div class="social-input-wrap">
+              <span class="social-prefix">fb/</span>
+              <input type="text" class="form-control social-input" placeholder="nom-page">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🖼️ Logo de l'entreprise</div>
+        <div class="logo-upload-zone" onclick="document.getElementById('logoInput').click()">
+          <div style="font-size:1.8rem;margin-bottom:8px;">🖼️</div>
+          <div class="logo-upload-text">
+            <strong>Cliquez pour uploader votre logo</strong>
+            <span>PNG, JPG ou SVG — Maximum 2 MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-save" onclick="window.location='dashboard_entreprise.html'">💾 Enregistrer et accéder au dashboard →</button>
+        <button class="btn-later">Plus tard</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 <strong>GestionStages</strong> — Tous les droits réservés</footer>
+
+<script>
+function previewLogo(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { document.querySelector('.logo-zone').innerHTML = `<img src="${reader.result}" style="width:100%;height:100%;object-fit:contain;padding:8px;"><div class="overlay" style="position:absolute;inset:0;background:rgba(11,61,145,0.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;">📷</div>`; };
+  reader.readAsDataURL(file);
+}
+function addDomaine() {
+  const input = document.getElementById('domaineInput');
+  const val = input.value.trim(); if (!val) return;
+  const tag = document.createElement('span'); tag.className = 'tag';
+  tag.innerHTML = `${val} <button onclick="removeTag(this)">×</button>`;
+  document.getElementById('domaineTags').appendChild(tag); input.value = '';
+}
+function removeTag(btn) { btn.parentElement.remove(); }
+document.getElementById('domaineInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addDomaine(); } });
+</script>
+</body>
+</html>

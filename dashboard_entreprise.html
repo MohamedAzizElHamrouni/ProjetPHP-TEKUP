@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Entreprise — GestionStages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#064e3b 0%,#0b3d91 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-left{display:flex;flex-direction:column;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-sub{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .btn-publish{background:linear-gradient(135deg,#064e3b,var(--accent));color:white;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;color:#064e3b;}
+    .content{padding:32px;flex:1;}
+    .welcome-banner{background:linear-gradient(135deg,#064e3b,#059669);border-radius:20px;padding:28px 32px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+    .welcome-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:rgba(255,255,255,0.05);border-radius:50%;}
+    .wb-text{position:relative;z-index:1;}
+    .wb-greeting{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+    .wb-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:white;margin-bottom:8px;}
+    .wb-sub{font-size:0.84rem;color:rgba(255,255,255,0.55);}
+    .wb-emoji{font-size:3.5rem;position:relative;z-index:1;}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:16px;padding:22px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:16px;}
+    .stat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .si-teal{background:linear-gradient(135deg,#e6faf7,#c0f0e8);}
+    .si-blue{background:linear-gradient(135deg,#e8eeff,#c8d8ff);}
+    .si-orange{background:linear-gradient(135deg,#fff4e3,#ffe0a0);}
+    .si-green{background:linear-gradient(135deg,#e6faf0,#b8ecd0);}
+    .stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .stat-label{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+    .two-col{display:grid;grid-template-columns:1fr 340px;gap:24px;}
+    .card{background:white;border-radius:18px;box-shadow:var(--card-shadow);}
+    .card-header{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f4ff;}
+    .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);}
+    .card-link{font-size:0.78rem;color:var(--accent);text-decoration:none;font-weight:500;}
+    .card-body{padding:16px 24px 20px;}
+
+    /* OFFERS TABLE */
+    table{width:100%;border-collapse:collapse;}
+    th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:2px solid #f0f4ff;}
+    td{padding:11px 12px;font-size:0.83rem;color:var(--text);border-bottom:1px solid #f8f9ff;}
+    tr:last-child td{border-bottom:none;}
+    .offer-title-cell{font-weight:500;color:var(--navy);}
+    .offer-meta-cell{font-size:0.73rem;color:var(--muted);}
+    .status-pill{font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:10px;display:inline-block;}
+    .sp-green{background:#e6faf7;color:#059669;}
+    .sp-orange{background:#fff8e6;color:#d97706;}
+    .sp-gray{background:#f3f4f6;color:#6b7280;}
+    .btn-action{background:var(--bg);color:var(--navy);border:1.5px solid #dde3f0;border-radius:7px;padding:4px 12px;font-size:0.73rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+    .btn-action:hover{background:#e8eeff;border-color:var(--navy);}
+
+    /* CANDIDATURES RECENT */
+    .cand-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f8f9ff;}
+    .cand-item:last-child{border-bottom:none;}
+    .cand-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.78rem;color:white;flex-shrink:0;}
+    .cand-info{flex:1;}
+    .cand-name{font-size:0.84rem;font-weight:500;color:var(--text);}
+    .cand-offer{font-size:0.72rem;color:var(--muted);}
+    .cand-actions{display:flex;gap:6px;}
+    .btn-accept{background:#e6faf7;color:#059669;border:none;border-radius:7px;padding:4px 12px;font-size:0.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-accept:hover{background:#059669;color:white;}
+    .btn-reject{background:#ffe8e8;color:#dc2626;border:none;border-radius:7px;padding:4px 12px;font-size:0.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-reject:hover{background:#dc2626;color:white;}
+
+    .btn-new-offer{display:block;text-align:center;background:linear-gradient(135deg,#064e3b,#059669);color:white;border-radius:10px;padding:11px;font-size:0.84rem;font-weight:600;text-decoration:none;margin-top:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;}
+    .stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+    .stat-mini{background:var(--bg);border-radius:12px;padding:14px;text-align:center;}
+    .stat-mini-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy);}
+    .stat-mini-label{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Entreprise</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">🏢</div>
+    <div class="sidebar-user-info">
+      <span>Sagem Technologies</span>
+      <small>Tunis · IT</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item active" href="dashboard_entreprise.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_entreprise.html"><span class="nav-icon">🏢</span> Profil entreprise</a>
+    <a class="nav-item" href=""><span class="nav-icon">📋</span> Nos offres</a>
+    <a class="nav-item" href="#"><span class="nav-icon">👥</span> Candidatures</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="#"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Tableau de bord</div>
+      <div class="topbar-sub">Vendredi 3 Avril 2026</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <button class="btn-publish" onclick="window.location='publier_offre.html'">➕ Publier une offre</button>
+      <div class="avatar" style="width:36px;height:36px;font-size:1rem;border-radius:50%;">🏢</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="welcome-banner">
+      <div class="wb-text">
+        <div class="wb-greeting">Bienvenue 👋</div>
+        <div class="wb-name">Sagem Technologies</div>
+        <div class="wb-sub">2 offres actives · 14 candidatures reçues · 3 stagiaires en poste</div>
+      </div>
+      <div class="wb-emoji">🏢</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon si-teal">📋</div>
+        <div><div class="stat-num">2</div><div class="stat-label">Offres actives</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-blue">👥</div>
+        <div><div class="stat-num">14</div><div class="stat-label">Candidatures</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green">✅</div>
+        <div><div class="stat-num">3</div><div class="stat-label">Stagiaires actifs</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-orange">👁️</div>
+        <div><div class="stat-num">247</div><div class="stat-label">Vues des offres</div></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- OFFRES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Nos offres de stage</div>
+            <a href="#" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body" style="padding:0 0 8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Offre</th>
+                  <th>Durée</th>
+                  <th>Candidatures</th>
+                  <th>Statut</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="offer-title-cell">Développeur Full Stack</div><div class="offer-meta-cell">Publié le 1 Mars 2026</div></td>
+                  <td style="font-size:0.78rem;">3 mois</td>
+                  <td style="font-weight:600;color:var(--navy);">8</td>
+                  <td><span class="status-pill sp-green">Active</span></td>
+                  <td><button class="btn-action">Gérer</button></td>
+                </tr>
+                <tr>
+                  <td><div class="offer-title-cell">Stage DevOps / Cloud</div><div class="offer-meta-cell">Publié le 10 Mars 2026</div></td>
+                  <td style="font-size:0.78rem;">6 mois</td>
+                  <td style="font-weight:600;color:var(--navy);">6</td>
+                  <td><span class="status-pill sp-green">Active</span></td>
+                  <td><button class="btn-action">Gérer</button></td>
+                </tr>
+                <tr>
+                  <td><div class="offer-title-cell">Stage UX/UI Design</div><div class="offer-meta-cell">Publié le 1 Fév 2026</div></td>
+                  <td style="font-size:0.78rem;">2 mois</td>
+                  <td style="font-weight:600;color:var(--muted);">0</td>
+                  <td><span class="status-pill sp-gray">Expirée</span></td>
+                  <td><button class="btn-action">Renouveler</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CANDIDATURES RECENTES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 Candidatures récentes</div>
+            <a href="#" class="card-link">Voir tout →</a>
+          </div>
+          <div class="card-body">
+            <div class="cand-item">
+              <div class="cand-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">AH</div>
+              <div class="cand-info">
+                <div class="cand-name">Ahmed Hamdi</div>
+                <div class="cand-offer">Stage Full Stack · ISAMM · ING-3</div>
+              </div>
+              <div class="cand-actions">
+                <button class="btn-accept">✓</button>
+                <button class="btn-reject">✗</button>
+              </div>
+            </div>
+            <div class="cand-item">
+              <div class="cand-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+              <div class="cand-info">
+                <div class="cand-name">Sara Ben Amor</div>
+                <div class="cand-offer">Stage DevOps · ENSI · Master 2</div>
+              </div>
+              <div class="cand-actions">
+                <button class="btn-accept">✓</button>
+                <button class="btn-reject">✗</button>
+              </div>
+            </div>
+            <div class="cand-item">
+              <div class="cand-av" style="background:linear-gradient(135deg,#059669,#10b981);">MK</div>
+              <div class="cand-info">
+                <div class="cand-name">Mohamed Karoui</div>
+                <div class="cand-offer">Stage Full Stack · FST · Licence 3</div>
+              </div>
+              <div class="cand-actions">
+                <button class="btn-accept">✓</button>
+                <button class="btn-reject">✗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- STATS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Statistiques</div>
+          </div>
+          <div class="card-body">
+            <div class="stats-mini">
+              <div class="stat-mini"><div class="stat-mini-num">247</div><div class="stat-mini-label">Vues ce mois</div></div>
+              <div class="stat-mini"><div class="stat-mini-num">14</div><div class="stat-mini-label">Candidatures</div></div>
+              <div class="stat-mini"><div class="stat-mini-num">3</div><div class="stat-mini-label">Acceptés</div></div>
+              <div class="stat-mini"><div class="stat-mini-num">21%</div><div class="stat-mini-label">Taux réponse</div></div>
+            </div>
+            <button class="btn-new-offer" onclick="window.location='publier_offre.html'">+ Publier une nouvelle offre</button>
+          </div>
+        </div>
+
+        <!-- STAGIAIRES -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✅ Stagiaires actuels</div>
+          </div>
+          <div class="card-body">
+            <div class="cand-item">
+              <div class="cand-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">AH</div>
+              <div class="cand-info">
+                <div class="cand-name">Ahmed Hamdi</div>
+                <div class="cand-offer">Full Stack · depuis 15 Mars</div>
+              </div>
+              <span class="status-pill sp-green" style="font-size:0.65rem;">Actif</span>
+            </div>
+            <div class="cand-item">
+              <div class="cand-av" style="background:linear-gradient(135deg,#dc2626,#ef4444);">LT</div>
+              <div class="cand-info">
+                <div class="cand-name">Lina Trabelsi</div>
+                <div class="cand-offer">DevOps · depuis 1 Fév</div>
+              </div>
+              <span class="status-pill sp-green" style="font-size:0.65rem;">Actif</span>
+            </div>
+            <div class="cand-item" style="border-bottom:none;">
+              <div class="cand-av" style="background:linear-gradient(135deg,#d97706,#f59e0b);">YB</div>
+              <div class="cand-info">
+                <div class="cand-name">Youssef Brik</div>
+                <div class="cand-offer">UX Design · depuis 5 Fév</div>
+              </div>
+              <span class="status-pill sp-green" style="font-size:0.65rem;">Actif</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>

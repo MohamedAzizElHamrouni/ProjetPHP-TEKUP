@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidatures — GestionStages Entreprise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0b3d91;--navy-dark:#082c6c;--navy-light:#1a52b8;--accent:#00c9a7;--accent2:#f5a623;--bg:#f0f4ff;--text:#1a1f36;--muted:#6b7280;--card-shadow:0 4px 24px rgba(11,61,145,0.10);--sidebar-w:260px;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+    .sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1);}
+    .sidebar-logo span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:white;display:block;}
+    .sidebar-logo small{color:var(--accent);font-size:0.72rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;}
+    .sidebar-user{padding:20px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .avatar{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .sidebar-user-info span{display:block;font-size:0.85rem;font-weight:500;color:white;}
+    .sidebar-user-info small{color:rgba(255,255,255,0.5);font-size:0.72rem;}
+    .sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+    .nav-section-label{padding:10px 24px 6px;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:0.88rem;font-weight:400;transition:all 0.2s;border-left:3px solid transparent;}
+    .nav-item:hover{color:white;background:rgba(255,255,255,0.07);}
+    .nav-item.active{color:white;background:rgba(0,201,167,0.15);border-left-color:var(--accent);font-weight:500;}
+    .nav-icon{font-size:1.1rem;width:22px;text-align:center;}
+    .sidebar-bottom{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);}
+    .btn-logout{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .btn-logout:hover{color:#ff6b6b;}
+    .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+    .topbar{background:white;border-bottom:1px solid #e5eaf5;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;color:var(--navy);}
+    .topbar-actions{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;position:relative;}
+    .notif-btn:hover{background:#e0e7ff;}
+    .notif-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--accent2);border-radius:50%;border:2px solid white;}
+    .btn-publish{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;}
+    .btn-publish:hover{opacity:0.9;}
+    .content{padding:32px;flex:1;}
+    .page-header{margin-bottom:28px;}
+    .page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--navy);}
+    .page-sub{color:var(--muted);font-size:0.88rem;margin-top:4px;}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .scard{background:white;border-radius:14px;padding:18px 20px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:14px;}
+    .scard-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .si-blue{background:linear-gradient(135deg,#e8eeff,#c8d8ff);}
+    .si-green{background:linear-gradient(135deg,#e6faf7,#c0f0e8);}
+    .si-orange{background:linear-gradient(135deg,#fff4e3,#ffe0a0);}
+    .si-red{background:linear-gradient(135deg,#ffe8e8,#ffc5c5);}
+    .scard-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--navy);}
+    .scard-label{font-size:0.72rem;color:var(--muted);margin-top:1px;}
+
+    /* TOOLBAR */
+    .toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+    .filter-btn{padding:7px 18px;border-radius:20px;border:1.5px solid #dde3f0;background:white;font-size:0.8rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .filter-btn.active{background:var(--navy);color:white;border-color:var(--navy);}
+    .filter-btn:hover:not(.active){border-color:var(--navy);color:var(--navy);}
+    .search-bar{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid #dde3f0;border-radius:20px;padding:8px 16px;margin-left:auto;}
+    .search-bar input{border:none;outline:none;font-size:0.83rem;background:transparent;font-family:'DM Sans',sans-serif;color:var(--text);width:180px;}
+    .filter-select{background:white;border:1.5px solid #dde3f0;border-radius:10px;padding:9px 14px;font-size:0.83rem;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;cursor:pointer;}
+
+    /* CANDIDATE CARDS */
+    .cand-list{display:flex;flex-direction:column;gap:12px;}
+    .cand-card{background:white;border-radius:16px;padding:22px 24px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:18px;border:1.5px solid transparent;transition:all 0.25s;}
+    .cand-card:hover{border-color:#c8d8ff;transform:translateX(3px);}
+    .cand-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:white;flex-shrink:0;}
+    .cand-info{flex:1;}
+    .cand-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--navy);margin-bottom:3px;}
+    .cand-meta{font-size:0.78rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;}
+    .cand-meta span{display:flex;align-items:center;gap:4px;}
+    .cand-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+    .ctag{background:#e8eeff;color:var(--navy);font-size:0.7rem;padding:3px 10px;border-radius:20px;font-weight:500;}
+    .cand-offer{font-size:0.78rem;font-weight:500;color:var(--text);background:var(--bg);padding:4px 12px;border-radius:8px;margin-top:6px;display:inline-block;}
+    .cand-right{text-align:right;flex-shrink:0;}
+    .status-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;font-size:0.73rem;font-weight:600;margin-bottom:10px;}
+    .status-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.7;}
+    .sp-pending{background:#fff8e6;color:#d97706;}
+    .sp-reviewing{background:#e8eeff;color:#4f46e5;}
+    .sp-accepted{background:#e6faf7;color:#059669;}
+    .sp-rejected{background:#ffe8e8;color:#dc2626;}
+    .cand-actions{display:flex;gap:8px;justify-content:flex-end;}
+    .btn-sm{padding:6px 14px;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .btn-accept{background:#e6faf7;color:#059669;}
+    .btn-accept:hover{background:#059669;color:white;}
+    .btn-reject{background:#ffe8e8;color:#dc2626;}
+    .btn-reject:hover{background:#dc2626;color:white;}
+    .btn-view{background:#e8eeff;color:var(--navy);}
+    .btn-view:hover{background:var(--navy);color:white;}
+    .btn-msg{background:var(--bg);color:var(--text);border:1px solid #dde3f0;}
+    .btn-msg:hover{background:#e8eeff;}
+    .cand-date{font-size:0.72rem;color:var(--muted);margin-top:4px;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>GestionStages</span>
+    <small>Espace Entreprise</small>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">🏢</div>
+    <div class="sidebar-user-info">
+      <span>Sagem Technologies</span>
+      <small>Tunis · IT</small>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item" href="dashboard_entreprise.html"><span class="nav-icon">🏠</span> Tableau de bord</a>
+    <a class="nav-item" href="profil_entreprise.html"><span class="nav-icon">🏢</span> Profil entreprise</a>
+    <a class="nav-item" href="mes_offres_entreprise.html"><span class="nav-icon">📋</span> Nos offres</a>
+    <a class="nav-item active" href="candidatures_entreprise.html"><span class="nav-icon">👥</span> Candidatures</a>
+    <div class="nav-section-label">Gestion</div>
+    <a class="nav-item" href="statistiques_entreprise.html"><span class="nav-icon">📊</span> Statistiques</a>
+    <a class="nav-item" href="messages_entreprise.html"><span class="nav-icon">💬</span> Messages</a>
+    <a class="nav-item" href="notifications_entreprise.html"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="btn-logout" href="index.html"><span>⬅</span> Déconnexion</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">Candidatures</div>
+    <div class="topbar-actions">
+      <button class="notif-btn">🔔<span class="notif-badge"></span></button>
+      <button class="btn-publish" onclick="window.location='publier_offre.html'">➕ Publier une offre</button>
+      <div class="avatar" style="width:36px;height:36px;font-size:1rem;border-radius:50%;">🏢</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">👥 Gestion des Candidatures</div>
+      <div class="page-sub">14 candidatures reçues au total</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="scard">
+        <div class="scard-icon si-blue">📬</div>
+        <div><div class="scard-num">14</div><div class="scard-label">Total candidatures</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-orange">⏳</div>
+        <div><div class="scard-num">6</div><div class="scard-label">En attente</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-green">✅</div>
+        <div><div class="scard-num">5</div><div class="scard-label">Acceptées</div></div>
+      </div>
+      <div class="scard">
+        <div class="scard-icon si-red">❌</div>
+        <div><div class="scard-num">3</div><div class="scard-label">Refusées</div></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="filter-btn active">Toutes (14)</button>
+      <button class="filter-btn">En attente (6)</button>
+      <button class="filter-btn">Acceptées (5)</button>
+      <button class="filter-btn">Refusées (3)</button>
+      <select class="filter-select">
+        <option>Toutes les offres</option>
+        <option>Développement Web Full Stack</option>
+        <option>Stage DevOps & Cloud</option>
+      </select>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Rechercher un candidat...">
+      </div>
+    </div>
+
+    <div class="cand-list">
+
+      <div class="cand-card">
+        <div class="cand-av" style="background:linear-gradient(135deg,var(--accent),var(--navy-light));">AH</div>
+        <div class="cand-info">
+          <div class="cand-name">Ahmed Hamdi</div>
+          <div class="cand-meta">
+            <span>🎓 ING-3 · ISAMM</span>
+            <span>📧 ahmed.hamdi@isamm.tn</span>
+            <span>📞 +216 55 123 456</span>
+          </div>
+          <div class="cand-tags">
+            <span class="ctag">React</span>
+            <span class="ctag">Node.js</span>
+            <span class="ctag">Python</span>
+            <span class="ctag">SQL</span>
+          </div>
+          <div class="cand-offer">📋 Développement Web Full Stack</div>
+        </div>
+        <div class="cand-right">
+          <div><span class="status-pill sp-accepted">Accepté</span></div>
+          <div class="cand-actions">
+            <button class="btn-sm btn-view">📄 CV</button>
+            <button class="btn-sm btn-msg">💬</button>
+          </div>
+          <div class="cand-date">Postulé le 15 Mars 2026</div>
+        </div>
+      </div>
+
+      <div class="cand-card">
+        <div class="cand-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">SB</div>
+        <div class="cand-info">
+          <div class="cand-name">Sara Ben Amor</div>
+          <div class="cand-meta">
+            <span>🎓 Master 2 · FST</span>
+            <span>📧 sara.benamor@fst.utm.tn</span>
+          </div>
+          <div class="cand-tags">
+            <span class="ctag">Python</span>
+            <span class="ctag">TensorFlow</span>
+            <span class="ctag">Data Analysis</span>
+          </div>
+          <div class="cand-offer">📋 Développement Web Full Stack</div>
+        </div>
+        <div class="cand-right">
+          <div><span class="status-pill sp-reviewing">En examen</span></div>
+          <div class="cand-actions">
+            <button class="btn-sm btn-view">📄 CV</button>
+            <button class="btn-sm btn-accept">✅ Accepter</button>
+            <button class="btn-sm btn-reject">❌ Refuser</button>
+          </div>
+          <div class="cand-date">Postulé le 18 Mars 2026</div>
+        </div>
+      </div>
+
+      <div class="cand-card">
+        <div class="cand-av" style="background:linear-gradient(135deg,#059669,#10b981);">KM</div>
+        <div class="cand-info">
+          <div class="cand-name">Karim Mansouri</div>
+          <div class="cand-meta">
+            <span>🎓 ING-2 · ENSI</span>
+            <span>📧 k.mansouri@ensi.tn</span>
+          </div>
+          <div class="cand-tags">
+            <span class="ctag">Java</span>
+            <span class="ctag">Spring Boot</span>
+            <span class="ctag">Docker</span>
+          </div>
+          <div class="cand-offer">📋 Stage DevOps & Cloud</div>
+        </div>
+        <div class="cand-right">
+          <div><span class="status-pill sp-pending">En attente</span></div>
+          <div class="cand-actions">
+            <button class="btn-sm btn-view">📄 CV</button>
+            <button class="btn-sm btn-accept">✅ Accepter</button>
+            <button class="btn-sm btn-reject">❌ Refuser</button>
+          </div>
+          <div class="cand-date">Postulé le 20 Mars 2026</div>
+        </div>
+      </div>
+
+      <div class="cand-card">
+        <div class="cand-av" style="background:linear-gradient(135deg,#dc2626,#ef4444);">LT</div>
+        <div class="cand-info">
+          <div class="cand-name">Leila Trabelsi</div>
+          <div class="cand-meta">
+            <span>🎓 Licence 3 · IHEC</span>
+            <span>📧 leila.t@ihec.tn</span>
+          </div>
+          <div class="cand-tags">
+            <span class="ctag">HTML/CSS</span>
+            <span class="ctag">JavaScript</span>
+          </div>
+          <div class="cand-offer">📋 Développement Web Full Stack</div>
+        </div>
+        <div class="cand-right">
+          <div><span class="status-pill sp-rejected">Refusé</span></div>
+          <div class="cand-actions">
+            <button class="btn-sm btn-view">📄 CV</button>
+            <button class="btn-sm btn-msg">💬</button>
+          </div>
+          <div class="cand-date">Postulé le 12 Mars 2026</div>
+        </div>
+      </div>
+
+      <div class="cand-card">
+        <div class="cand-av" style="background:linear-gradient(135deg,#0b3d91,#1a52b8);">MG</div>
+        <div class="cand-info">
+          <div class="cand-name">Mohamed Gharbi</div>
+          <div class="cand-meta">
+            <span>🎓 ING-3 · ESPRIT</span>
+            <span>📧 m.gharbi@esprit.tn</span>
+          </div>
+          <div class="cand-tags">
+            <span class="ctag">Angular</span>
+            <span class="ctag">Node.js</span>
+            <span class="ctag">MongoDB</span>
+          </div>
+          <div class="cand-offer">📋 Stage DevOps & Cloud</div>
+        </div>
+        <div class="cand-right">
+          <div><span class="status-pill sp-pending">En attente</span></div>
+          <div class="cand-actions">
+            <button class="btn-sm btn-view">📄 CV</button>
+            <button class="btn-sm btn-accept">✅ Accepter</button>
+            <button class="btn-sm btn-reject">❌ Refuser</button>
+          </div>
+          <div class="cand-date">Postulé le 22 Mars 2026</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.btn-accept').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pill = this.closest('.cand-card').querySelector('.status-pill');
+      pill.className = 'status-pill sp-accepted';
+      pill.textContent = 'Accepté';
+      this.closest('.cand-actions').innerHTML = '<button class="btn-sm btn-view">📄 CV</button><button class="btn-sm btn-msg">💬</button>';
+    });
+  });
+  document.querySelectorAll('.btn-reject').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pill = this.closest('.cand-card').querySelector('.status-pill');
+      pill.className = 'status-pill sp-rejected';
+      pill.textContent = 'Refusé';
+      this.closest('.cand-actions').innerHTML = '<button class="btn-sm btn-view">📄 CV</button><button class="btn-sm btn-msg">💬</button>';
+    });
+  });
+</script>
+</body>
+</html>
